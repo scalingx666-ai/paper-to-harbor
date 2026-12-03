@@ -69,9 +69,12 @@ only the submitted artifacts, never the network.
 | `deepst-cortical-depth-axis` ⚠ blocked | legacy metadata stats reward 1.0; pending expression matrices + trained outputs | — |
 | `pydeseq2-deseq2-parity` | reward 1.0 (3/5 significant genes match R) | single-factor table passed off as the two-factor one → 0 |
 
-Not yet run: `harbor run -a oracle` inside containers (docker.io unreachable from the authoring
-machine). Each reference solution and verifier was executed locally with the same pinned dependency
-versions the Dockerfiles use.
+All eleven tasks were also run end to end inside Docker on 2026-12-03: the `environment/Dockerfile`
+image is built, `/solution/solve.sh` runs in it, and the `tests/` image scores the produced `/app`
+artifacts; every task returns reward 1.0. `tools/verify_in_docker.sh <task-dir>` reproduces the loop.
+Fixes made during that pass: R solution wrote literal `\n` into `summary.json`; `r-base:4.4` tag did
+not exist (now `r-base:4.4.1`); harmonypy wrote JSON instead of a numeric reward; nlsdeconv hardcoded
+`/solution/repo`.
 
 ## Attribution
 

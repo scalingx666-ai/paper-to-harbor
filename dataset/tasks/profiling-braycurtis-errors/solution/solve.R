@@ -62,6 +62,6 @@ lines <- c(
   sprintf('  "seq_vs_tax_mean_bc": %.15g', summary$seq_vs_tax_mean_bc),
   sprintf('  "hardest_habitat": "%s"', summary$hardest_habitat)
 )
-json <- paste0("{\\n", paste(lines, collapse = ",\\n"), "\\n}\\n")
+json <- paste0("{\n", paste(lines, collapse = ",\n"), "\n}\n")
 writeLines(json, file.path(answer_dir, "summary.json"))
 cat(json)

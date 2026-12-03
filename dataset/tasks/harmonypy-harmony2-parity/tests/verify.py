@@ -53,7 +53,8 @@ def read_tsv(path):
 
 def fail(msg):
     print(json.dumps({"reward": 0, "reason": msg}))
-    REWARD_PATH.write_text(json.dumps({"reward": 0, "reason": msg}) + "\n")
+    REWARD_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REWARD_PATH.write_text("0.0\n")
     raise SystemExit(0)
 
 
@@ -131,7 +132,7 @@ def main():
     }
     print(json.dumps(result))
     REWARD_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REWARD_PATH.write_text(json.dumps(result) + "\n")
+    REWARD_PATH.write_text(f"{float(result['reward']):.1f}\n")
 
 
 if __name__ == "__main__":

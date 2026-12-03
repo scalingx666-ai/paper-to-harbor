@@ -70,7 +70,18 @@ dataset/tasks/
 | `deepst-cortical-depth-axis` **阻塞，未合规** | 旧 metadata 统计题 reward 1.0，待补全表达矩阵与训练产物后改造 | — |
 | `pydeseq2-deseq2-parity` | reward 1.0（3/5 显著基因与 R 一致） | 把 `~condition` 的结果当成 `~condition + group` → 0 |
 
-**未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。
+**容器内验证（2026-12-03 补做）**：11 道题都在 Docker 里跑通了——`environment/Dockerfile` 构建镜像、`/solution/solve.sh` 在容器内执行、`tests/` 镜像再对 `/app` 交付物判分。全部 reward 1.0。复现脚本：`tools/verify_in_docker.sh <task-dir>`（构建环境镜像 → 挂 `/solution`、`/app` 跑参考解 → 用 tests 镜像判分并读 `/logs/verifier/reward.txt`）。
+
+本轮在容器内暴露并修好的问题：
+
+| 任务 | 问题 | 修法 |
+|---|---|---|
+| `profiling-braycurtis-errors` | `solve.R` 用 `"{\\n"` 拼 JSON，写出的是字面 `\n`，`json.loads` 直接报错 | 改成 R 的 `"\n"` 真换行 |
+| `profiling-braycurtis-errors` | `FROM r-base:4.4` 标签不存在 | 固定到 `r-base:4.4.1` |
+| `harmonypy-harmony2-parity` | `verify.py` 把整段 JSON 写进 `reward.txt`，不是数值 | 改为写 `1.0`/`0.0`，JSON 只打到 stdout |
+| `nlsdeconv-seqfish-nnls` | solve.py 硬编码 `/solution/repo` | 默认相对脚本目录，允许 `REPO_DIR` 覆盖 |
+
+容器内 arm64 跑出的数值与冻结基准一致：nlsdeconv RMSE 1.2e-8（容差 1e-6）、ProteinGym 两题 max diff 0.0、harmonypy min PC 相关 0.9984（阈值 0.99）、pydeseq2 与 R 的 3/5 显著基因一致、R 题 BC 误差 0.0。
 
 ## 逐篇状态
 
