@@ -2,7 +2,7 @@
 
 目标：`papers.csv` 里每一篇都对应一道 Harbor 任务。本文件是进度台账，三张表覆盖全部 46 行，每篇只出现一次。"只差一次取数"写的是缺哪个具体文件；"阻塞"写的是这一篇为什么还不能变成可离线判定的题。
 
-验收口径写在 `TASK_ANATOMY.md`：instruction 提研究问题（论文的 idea），solution 用作者开源的整套代码，verifier 对论文/仓库发布的参考数值。已按这条线改造完成两道：`pydeseq2-deseq2-parity`（vendored 整仓 + pinned tag）、`harmonypy-harmony2-parity`（vendored 整仓 + 仓库自带 R 参考嵌入）。其余 9 道按该文件的待办逐道改造。
+验收口径写在 `TASK_ANATOMY.md`：instruction 提研究问题（论文的 idea），solution 用作者开源的整套代码，verifier 对论文/仓库发布的参考数值。已按这条线改造完成四道：`pydeseq2-deseq2-parity`、`harmonypy-harmony2-parity`（vendored 整仓 + pinned tag）、`profiling-braycurtis-errors`（仓库 R 脚本 + vegan BC）、`profilers-auprc-detection`（仓库 notebook 的 PR-AUC 口径）。其余 7 道按该文件的待办逐道改造。
 
 ## 已交付（9 篇论文 / 11 道题）
 
@@ -11,7 +11,7 @@
 | 13 | NLSDeconv: cell-type deconvolution for spatial transcriptomics (Bioinformatics 2025) | `nlsdeconv-seqfish-nnls` | 仓库自带 seqFISH+ 示例 |
 | 17 | SpatialPrompt: spot deconvolution and domain identification (PMC 2024) | `spatialprompt-benchmark-ranking` | `Figure2DLPFC_benchamark_results.xlsx` 的两个 sheet |
 | 23 | ProteinGym: benchmarks for protein fitness prediction and design (NeurIPS D&B 2023) | `proteingym-taxon-transfer`、`proteingym-assay-size-bias` | Spearman DMS-level 表（两次切片） |
-| 29 | Challenges in benchmarking metagenomic profilers (Nature Methods 2020) | `profiling-braycurtis-errors`、`profilers-auprc-detection` | `profiling_results_table_All.txt`、`D_M_K_m_Raw_AbdTable_1225.txt` |
+| 29 | Challenges in benchmarking metagenomic profilers (Nature Methods 2020) | `profiling-braycurtis-errors`、`profilers-auprc-detection`（复现型） | 仓库 R 脚本 + notebook；`profiling_results_table_All.txt`、`D_M_K_m_Raw_AbdTable_1225.txt` |
 | 35 | Spatially informed clustering, integration, and deconvolution of spatial transcriptomics with GraphST (Nature Communications 2023) | `graphst-layer-spatial-coherence` | `Data/151673/metadata.tsv` 的七列 |
 | 39 | DeepST: identifying spatial domains in spatial transcriptomics by deep learning (Nucleic Acids Research 2022) | `deepst-cortical-depth-axis` | `data/DLPFC/<slice>/metadata.tsv` 六列，12 张切片 |
 | 43 | Cross-tissue immune cell analysis reveals tissue-specific features in humans (Science 2022) | `celltypist-ortholog-asymmetry` | 仓库自带 Ensembl105 人-鼠同源表 |

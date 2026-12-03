@@ -1,18 +1,21 @@
 schema_version = "1.0"
-artifacts = ["/app/profiler_metrics.csv", "/app/summary.json"]
+artifacts = [
+  "/app/profiler_metrics.csv",
+  "/app/summary.json",
+]
 
 [task]
 name = "paper-to-harbor/profiling-braycurtis-errors"
-description = "Recompute per-habitat Bray-Curtis error of three metagenomic profilers against the released simulation truth"
+description = "On the released simulated communities, rank MPA2 / bracken / kraken2 by the Bray-Curtis dissimilarity to the taxonomic truth, using the benchmark repository's vegan-based distance implementation"
 keywords = ["bioinformatics", "metagenomics", "benchmark-reanalysis", "bray-curtis", "profiler"]
 
 [metadata]
-source_paper = "Zheng, Huang et al., Challenges in benchmarking metagenomic profilers, Nature Methods (2021)"
+source_paper = "Zheng, Huang et al., Challenges in benchmarking metagenomic profilers, Nature Methods 18, 618-626 (2021)"
 source_url = "https://doi.org/10.1038/s41592-021-01141-3"
 source_code = "https://github.com/shihuang047/re-benchmarking"
 data_origin = "Manuscript/Alpha and Beta diversity calculation/profiling_results_by_different_profilers/profiling_results_table_All.txt"
-derivation = "handwritten; tab to comma conversion only, no values altered"
-task_type = "analysis"
+derivation = "handwritten; tab to comma conversion only, no values altered; solution calls the released vegan::vegdist(method='bray') path, expected values are the frozen reference computed from the shipped table"
+task_type = "reproduction"
 difficulty = "medium"
 
 [verifier]

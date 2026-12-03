@@ -38,7 +38,8 @@
 | `harmonypy-harmony2-parity` | 是 | 是，`solution/repo/` 为 v2.1.0 整仓 + `repo.toml` pin | 无 |
 | `nlsdeconv-seqfish-nnls` | 否，仍是"按规格算比例" | 否，自写 NNLS | 换成仓库 `Deconv` 类；需处理 136 MB `sc.h5ad`（裁到 marker 子集后再 vendor） |
 | `proteingym-taxon-transfer`、`proteingym-assay-size-bias` | 否 | 否 | 改成跑 ProteinGym 官方 `scripts/` 的评估入口 |
-| `profiling-braycurtis-errors`、`profilers-auprc-detection` | 否 | 否 | 改成跑 re-benchmarking 仓库的评测脚本 |
+| `profiling-braycurtis-errors` | 是 | 是，`solution/repo/` 为仓库 R 脚本，`vegan::vegdist(method="bray")` | 无 |
+| `profilers-auprc-detection` | 是 | 是，`solution/repo/` 为仓库 notebook，`precision_recall_curve + auc` | 无 |
 | `spatialprompt-benchmark-ranking` | 否 | 否 | 同上，跑 SpatialPrompt 的 benchmark 脚本 |
 | `graphst-layer-spatial-coherence` | 否 | 否 | 重做成"用 GraphST 聚类 DLPFC 并复现 ARI"，需要 torch |
 | `deepst-cortical-depth-axis` | 否 | 否 | 重做成"用 DeepST 跑 151673 并复现其 domain 一致性" |
@@ -46,4 +47,4 @@
 
 改造顺序按数据可得性：CellTypist（模型可下载）→ ProteinGym（表已在仓库）→ GraphST/DeepST（需 torch 与表达矩阵）→ 其余。
 
-改造进度：11 道题里已有 2 道完全合规（`pydeseq2-deseq2-parity`、`harmonypy-harmony2-parity`），其余 9 道按上表最后一列的待办逐道改。
+改造进度：11 道题里已有 4 道完全合规（`pydeseq2-deseq2-parity`、`harmonypy-harmony2-parity`、`profiling-braycurtis-errors`、`profilers-auprc-detection`），其余 7 道按上表最后一列的待办逐道改。

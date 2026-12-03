@@ -1,0 +1,6 @@
+# The released code this task is solved with.
+url = "https://github.com/shihuang047/re-benchmarking"
+commit = "761a6b714f360331fa639ce84963d9491246b6ca"
+entry = "updated_prc() in solution/repo/PR_analysis-12-24-2020.ipynb: precision_recall_curve(y, score) then auc(recall, precision), with precision[0]=max(precision[1:]) and recall[0]=max(recall[1:])"
+reference = "Manuscript/AUPRC calculation/D_M_K_m_Raw_AbdTable_1225.txt"
+adapter = "solution/solve.py only groups the shipped rows by environment and calls the released PR-curve AUC path per tool; the metric itself is the notebook's"

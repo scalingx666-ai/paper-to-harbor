@@ -1,0 +1,6 @@
+# The released code this task is solved with.
+url = "https://github.com/shihuang047/re-benchmarking"
+commit = "761a6b714f360331fa639ce84963d9491246b6ca"
+entry = "vegan::vegdist(t(abd), method=\"bray\")  -- solution/repo/alpha_and_beta_diversity_calculation.R"
+reference = "Manuscript/Alpha and Beta diversity calculation/profiling_results_by_different_profilers/profiling_results_table_All.txt"
+adapter = "solution/solve.R only reads the shipped table, calls the repository's Bray-Curtis implementation per truth/prediction pair and writes the two artifacts; the distance itself is the released vegan call"

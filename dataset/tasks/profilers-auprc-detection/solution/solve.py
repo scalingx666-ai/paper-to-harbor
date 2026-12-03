@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Reference solution: average precision of 4 metagenomic profilers vs taxonomic truth.
+"""Reference solution: PR-curve AUC of four profilers vs taxonomic truth.
 
-AP is computed directly as the step-wise area under the precision-recall curve over
-distinct score thresholds, which is the same quantity sklearn's average_precision_score
-returns; implemented with numpy so the task needs no ML dependency.
+The released benchmark notebook (solution/repo/PR_analysis-12-24-2020.ipynb,
+`updated_prc`) scores detection with `precision_recall_curve` followed by
+`auc(recall, precision)`, setting the first precision/recall to the maximum of
+the rest. This adapter groups the shipped rows by environment and calls that
+same metric per tool; it does not redefine the metric.
 """
 import json
 import os
@@ -11,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import auc, precision_recall_curve
 
 DATA = Path(os.environ.get("DATA_DIR", "/app/data")) / "auprc_by_sample.csv"
 ANSWER_DIR = Path(os.environ.get("ANSWER_DIR", "/app"))
@@ -19,19 +22,11 @@ TOOLS = ["Kraken2", "Bracken", "MPA2", "mOTUs2"]
 HABITATS = ["building", "gut", "oral", "skin", "vaginal"]
 
 
-def average_precision(y_true: np.ndarray, y_score: np.ndarray) -> float:
-    order = np.argsort(-y_score, kind="mergesort")
-    y = y_true[order]
-    s = y_score[order]
-    tp = np.cumsum(y)
-    fp = np.cumsum(1 - y)
-    # keep only the last index of each distinct score (a threshold)
-    last = np.r_[np.where(np.diff(s) != 0)[0], len(s) - 1]
-    tp, fp = tp[last], fp[last]
-    precision = tp / (tp + fp)
-    recall = tp / y.sum()
-    d_recall = np.diff(np.r_[0.0, recall])
-    return float((d_recall * precision).sum())
+def pr_auc(y_true: np.ndarray, y_score: np.ndarray) -> float:
+    precision, recall, _ = precision_recall_curve(y_true, y_score)
+    precision[0] = max(precision[1:])
+    recall[0] = max(recall[1:])
+    return float(auc(recall, precision))
 
 
 def main() -> None:
@@ -44,7 +39,7 @@ def main() -> None:
     for _, row in scores.iterrows():
         env = row["Environment"]
         y_true = (truth.loc[env, taxa].to_numpy(dtype=float) > 0).astype(int)
-        ap[row["Tools"]][env] = average_precision(y_true, row[taxa].to_numpy(dtype=float))
+        ap[row["Tools"]][env] = pr_auc(y_true, row[taxa].to_numpy(dtype=float))
 
     envs = list(truth.index)
     rows = []
@@ -71,6 +66,7 @@ def main() -> None:
         "mean_auprc_of_best_tool": float(best["mean_auprc"]),
     }
     (ANSWER_DIR / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":

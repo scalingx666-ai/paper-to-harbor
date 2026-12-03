@@ -34,19 +34,21 @@
 
 - **论文**：Zheng, Huang et al., *Challenges in benchmarking metagenomic profilers*, Nature Methods 18, 618–626 (2021)，DOI `10.1038/s41592-021-01141-3`。
 - **数据**：仓库 `shihuang047/re-benchmarking` 中的 `profiling_results_table_All.txt`（251 KB，470 个物种 × 150 列），仅做 tab→逗号转换。列包含 25 个样本的**分类学真值**（`truth_tax_*`）、25 个**序列真值**（`truth_seq_*`），以及 MPA2 / bracken / kraken2 三种 profiler 在同样 25 个模拟群落上的输出，覆盖 building / gut / oral / skin / vaginal 五个生境。
-- **题目**：按公式复算每个 profiler 与分类学真值之间的 Bray–Curtis 距离，给出总体与分生境均值、排名；再算"序列真值 vs 分类学真值"的平均 BC（说明 profiler 报告序列丰度时先天继承的误差），并指出跨 profiler 平均误差最大的生境。
+- **题目**：回答"哪个 profiler 最贴近模拟群落"——用仓库 `vegan::vegdist(method="bray")` 逐样本算与分类学真值的 Bray–Curtis，给出总体与分生境均值、排名；再算"序列真值 vs 分类学真值"的平均 BC（说明 profiler 报告序列丰度时先天继承的误差），并指出跨 profiler 平均误差最大的生境。
+- **参考解**：`solution/repo/alpha_and_beta_diversity_calculation.R` 是仓库原脚本；`solution/solve.R` 只做读数、逐对调用该 vegan 距离、聚合写出。环境镜像装 R 4.4 + vegan。
 - **验证**：`tests/verify.py` 校验 `profiler_metrics.csv` 的三行、列名、排名顺序与 6 个数值列（1e-6），以及 `summary.json` 的四个键。
-- **本地实测**：参考解 reward=1.0（最大误差 0.0）；把排名按误差倒序重排 reward=0（报 profiler order 不符）；把最难生境改成 skin reward=0。
+- **本地实测**：R 参考解 reward=1.0（最大误差 0.0）；把排名按误差倒序重排 reward=0（报 profiler order 不符）。
 - **已知结论**（供审阅）：MPA2 平均 BC 0.0676 明显优于 bracken 0.1465 与 kraken2 0.1597；gut 是最难生境；序列真值与分类学真值的平均 BC 为 0.129，正是论文强调的"丰度定义错配"。
 
 ### 5. `profilers-auprc-detection`
 
 - **论文**：同 `profiling-braycurtis-errors`（Nature Methods 2021），换判分口径：从"丰度误差"改成"检出能力"。
 - **数据**：`Manuscript/AUPRC calculation/D_M_K_m_Raw_AbdTable_1225.txt`（150 行 × 482 列，359 KB），4 个 profiler + 2 套真值 × 25 个生境，仅做 tab→逗号。
-- **题目**：以分类学真值 `>0` 为正类、profiler 丰度为分数，按"同分合并阈值"的阶跃 PR 曲线算 AP；给出每个工具总体与分生境均值、排名，以及最容易/最难生境。
+- **题目**：回答"哪个 profiler 检出真实存在的分类群最好"——以分类学真值 `>0` 为正类、profiler 丰度为分数，按仓库 notebook 的 `precision_recall_curve + auc(recall, precision)` 口径算 PR-AUC；给出每个工具总体与分生境均值、排名，以及最容易/最难生境。
+- **参考解**：`solution/repo/PR_analysis-12-24-2020.ipynb` 是仓库原 notebook；`solution/solve.py` 只按环境分组并调用其中 `updated_prc` 的 PR-AUC 路径（首点 precision/recall 取最大值）。基准已按该口径重算，不再用阶跃 AP。
 - **验证**：4 行、按排名排序、6 列 1e-6。
-- **本地实测**：参考解 1.0；按 AP 升序重排 → 0。
-- **已知结论**（供审阅）：Bracken 0.9903 ≈ Kraken2 0.9886 > MPA2 0.9882 > mOTUs2 0.9776；gut 最难、vaginal 最易。
+- **本地实测**：参考解 1.0（max abs diff 0.0）；压低 Bracken 分数 → 0。
+- **已知结论**（供审阅）：Bracken 0.99037 > Kraken2 0.98803 > MPA2 0.98796 > mOTUs2 0.97646；gut 最难、vaginal 最易。
 
 ### 6. `spatialprompt-benchmark-ranking`
 
@@ -136,7 +138,7 @@
 ## 规模与进度（如实说明）
 
 - 论文索引：46 篇（`../papers.csv`）；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：11 个，覆盖 9 篇论文；其中 2 道已按 `../TASK_ANATOMY.md` 改造成"研究问题 + 整仓参考解 + 仓库冻结参考值"，其余 9 道待改。逐篇台账见 `../STATUS.md`（46 行全覆盖）。
+- 已手写任务：11 个，覆盖 9 篇论文；其中 4 道已按 `../TASK_ANATOMY.md` 改造成"研究问题 + 整仓参考解 + 仓库冻结参考值"，其余 7 道待改。逐篇台账见 `../STATUS.md`（46 行全覆盖）。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

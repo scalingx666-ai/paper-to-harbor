@@ -1,4 +1,5 @@
-FROM python:3.12-slim
-RUN pip install --no-cache-dir numpy==2.1.3 pandas==2.2.3
+FROM r-base:4.4
+RUN apt-get update && apt-get install -y --no-install-recommends r-cran-vegan \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY data /app/data
