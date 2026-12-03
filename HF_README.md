@@ -16,7 +16,7 @@ tags:
 
 # paper-to-harbor
 
-Eight **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
+Nine **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
 2021–2025 (one task per paper; two papers carry two tasks with independent questions). Every task ships the real input data, a runnable reference solution, and a verifier that
 returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 
@@ -32,13 +32,14 @@ returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 | `spatialprompt-benchmark-ranking` | SpatialPrompt (2024) | accuracy ranking with tie rules plus 50k runtime speed-up against tools with missing runs | 2 CSV sheets exported from the benchmark workbook |
 | `celltypist-ortholog-asymmetry` | CellTypist, Science (2022) | asymmetry statistics of the human-to-mouse ortholog map used for model transfer | 558 KB headerless two-column table |
 | `graphst-layer-spatial-coherence` | GraphST, Nature Communications (2023) | rebuild the Visium hex lattice of DLPFC 151673 and measure layer coherence | 7-column spot table (4,226 rows) |
+| `deepst-cortical-depth-axis` | DeepST, Nucleic Acids Research (2022) | test whether array row is a consistent cortical depth axis across 12 DLPFC sections | 12 six-column metadata tables (2.1 MB) |
 
 ## Layout
 
 ```
 papers.csv                    44 papers (2021-2026) with code/data/readiness annotations
 STYLE.md                      instruction-writing rules taken from Terminal-Bench-Science
-STATUS.md                     all 44 papers: shipped (6) / needs one more data pull (14) / blocked (24)
+STATUS.md                     all 44 papers: shipped (7) / needs one more data pull (13) / blocked (24)
 manifest.jsonl                one record per task: file list, bytes, sha256 (16 hex)
 tasks/<task>/
   instruction.md              the task as an agent sees it
@@ -64,6 +65,7 @@ only the submitted artifacts, never the network.
 | `spatialprompt-benchmark-ranking` | reward 1.0 (max diff 0.0) | win count changed to 11 → 0; 0 filled in for a missing 50k run → 0 |
 | `celltypist-ortholog-asymmetry` | reward 1.0 (1147 rows) | `n_incomplete_rows` changed to 21809 → 0 |
 | `graphst-layer-spatial-coherence` | reward 1.0 (coherence 0.6127) | `n_edges` changed to 12150 → 0 |
+| `deepst-cortical-depth-axis` | reward 1.0 (12/12 monotone) | `monotone_slices` changed to 11 → 0 |
 
 Not yet run: `harbor run -a oracle` inside containers (docker.io unreachable from the authoring
 machine). Each reference solution and verifier was executed locally with the same pinned dependency

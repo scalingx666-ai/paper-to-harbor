@@ -2,7 +2,7 @@
 
 本目录只放**逐篇手工撰写**的任务：每道题对应一篇可核对原文与代码的论文，`instruction.md`、`solution/`、`tests/` 都可直接阅读，没有模板拼接、没有批量生成脚本。
 
-## 已完成的任务（8）
+## 已完成的任务（9）
 
 ### 1. `nlsdeconv-seqfish-nnls`
 
@@ -75,6 +75,15 @@
 - **本地实测**：参考解 1.0（coherence 0.6127）；`n_edges` 改成 12150 → 0。
 - **已知结论**（供审阅）：4,181 个保留 spot、12,152 条边、74.6% 为层内边；cluster 2 最连贯（0.817），cluster 3 最碎（0.245）。
 
+### 9. `deepst-cortical-depth-axis`
+
+- **论文**：Xu et al., *DeepST: identifying spatial domains in spatial transcriptomics by deep learning*, Nucleic Acids Research (2022)。
+- **数据**：仓库 `data/DLPFC/<slice>/metadata.tsv` 取六列（barcode/sample_name/row/col/layer_guess/discard），12 张切片，2.1 MB。
+- **题目**：剔除 `discard == TRUE` 与 `WM`/空注释后，逐切片逐层给出 spot 数、`row` 的均值/最小/最大；判断每张切片的层号顺序是否沿 array row 严格单调；把每张切片内部归一化到 [0,1] 后求每层的总体标准差，找出层间漂移最大的层。
+- **验证**：五个整数精确、层名精确、`max_depth_sd` 1e-6；CSV 行序、切片/层顺序、三个整数列精确、`mean_row` 1e-6。
+- **本地实测**：参考解 1.0（64 行、42,507 个 spot、12/12 单调、Layer3 漂移最大 sd=0.2328）；`monotone_slices` 改成 11 → 0。
+- **已知结论**（供审阅）：12 张切片全部单调，说明 array row 是稳定的皮层深度轴；Layer1 与 Layer6 归一化后恒为 0 与 1，Layer3 的层间位置最不稳（0.233），Layer5 最稳（0.085）。
+
 ## 每个任务的固定结构
 
 ```
@@ -105,7 +114,7 @@
 ## 规模与进度（如实说明）
 
 - 论文索引：32 篇（`../papers.csv`），其中 27 篇有公开代码；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：8 个，覆盖 6 篇论文；逐篇台账见 `../STATUS.md`（44 行全覆盖）。
+- 已手写任务：9 个，覆盖 7 篇论文；逐篇台账见 `../STATUS.md`（44 行全覆盖）。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

@@ -1,0 +1,8 @@
+{
+  "n_slices": 12,
+  "n_slice_layer_rows": 64,
+  "n_spots": 42507,
+  "monotone_slices": 12,
+  "most_variable_layer": "Layer3",
+  "max_depth_sd": 0.23282791045442694
+}

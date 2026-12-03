@@ -4,7 +4,7 @@
 
 判定准则沿用 `dataset/README.md` 的五步协议：输入必须是作者公开发布的真实文件、体量可压到几 MB、参考解可离线跑通、判定只读交付物。
 
-## 已交付（8 道题 / 6 篇论文）
+## 已交付（7 道题在 6 篇论文上，其中蛋白组学论文 23 拆成两题）
 
 | id | 论文 | 任务 | 数据来源 |
 |---|---|---|---|
@@ -13,9 +13,10 @@
 | 23 | ProteinGym: benchmarks for protein fitness prediction and design (NeurIPS D&B 2023) | `proteingym-taxon-transfer`、`proteingym-assay-size-bias` | Spearman DMS-level 表（两次切片） |
 | 29 | Challenges in benchmarking metagenomic profilers (Nature Methods 2020) | `profiling-braycurtis-errors`、`profilers-auprc-detection` | `profiling_results_table_All.txt`、`D_M_K_m_Raw_AbdTable_1225.txt` |
 | 35 | Spatially informed clustering, integration, and deconvolution of spatial transcriptomics with GraphST (Nature Communications 2023) | `graphst-layer-spatial-coherence` | `Data/151673/metadata.tsv` 的七列 |
+| 39 | DeepST: identifying spatial domains in spatial transcriptomics by deep learning (Nucleic Acids Research 2022) | `deepst-cortical-depth-axis` | `data/DLPFC/<slice>/metadata.tsv` 六列，12 张切片 |
 | 43 | Cross-tissue immune cell analysis reveals tissue-specific features in humans (Science 2022) | `celltypist-ortholog-asymmetry` | 仓库自带 Ensembl105 人-鼠同源表 |
 
-## 只差一次取数（14 篇）
+## 只差一次取数（13 篇）
 
 | id | 论文 | 需要什么 |
 |---|---|---|
@@ -23,13 +24,12 @@
 | 18 | Spotless: reproducible pipeline for deconvolution benchmarking (2023) | 数据托管在 Zenodo，需下载后裁剪 |
 | 19 | FlashDeconv: atlas-scale spatial deconvolution via sketching (2025) | 仓库无小样例，按其教程生成一个小规模输入 |
 | 26 | sc-OTGM: perturbation modelling by optimal transport on Gaussian mixtures (2024) | 仓库仅 requirements，数据在 Zenodo |
-| 27 | Causal differential networks for perturbation target identification (2024) | `data/test_240.csv`（51 KB）与 `data/sciplex.csv` 在仓库内 |
+| 27 | Causal differential networks for perturbation target identification (2024) | `data/test_240.csv`（51 KB）与 `data/sciplex.csv` 在仓库内，但两者只是 `.npy` 清单，`.npy` 本身不在仓库 |
 | 30 | MIME: benchmarking microbe detection tools on RNA-seq (2023) | 仓库无 CSV，需从其 figshare/Zenodo 取结果表 |
 | 31 | Evaluation of computational phage detection tools for metagenomes (2023) | 答案表随论文补充材料发布 |
 | 32 | The META tool: metagenomic analyses across platforms and classifiers (2022) | `example_output/*.parsed_kraken_dir`（84 KB）等评测输出在仓库内 |
 | 33 | Deep learning and alignment of spatially resolved single-cell transcriptomes with Tangram (2021) | tutorial 数据可下载 |
 | 37 | Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4 (2023) | 标记基因库公开但很大，需裁剪出小表 |
-| 39 | DeepST: identifying spatial domains in spatial transcriptomics by deep learning (2022) | `data/DLPFC/*/spatial` 坐标在仓库内，表达矩阵需下载 |
 | 40 | Cell2location maps fine-grained cell types in spatial transcriptomics (2022) | 参考与 Visium 数据托管在仓库外 |
 | 41 | Predicting transcriptional outcomes of novel multigene perturbations with GEARS (2023) | Norman 数据集公开，需下载并训练 |
 | 42 | Unsupervised removal of systematic background noise from droplet-based single-cell experiments using CellBender (2023) | 10x 小测试集在文档中给出 |
@@ -65,6 +65,6 @@
 
 ## 推进顺序
 
-1. 数据已在仓库的 01、27、32 先做，不需要新下载。
-2. 再做需要一次外部下载的 14 篇里优先级最高的几篇（18、30、31、33、40）。
+1. 数据已在仓库的 01、27、32 三篇先做，不需要新下载。
+2. 再做需要一次外部下载的 13 篇里优先级最高的几篇（18、30、31、33、40）。
 3. 阻塞表里的 24 篇要变成可做题，前提是作者发布了结果表或小规模输入 + 参考输出；没有这两类材料时，任何"题"都会退化成编造。
