@@ -5,7 +5,7 @@
 ## 目录
 
 ```
-papers.csv            32 篇论文索引（2021–2026，27 篇有公开代码）
+papers.csv            44 篇论文索引（2021–2026，39 篇有公开代码）
 dataset/README.md     任务撰写协议、已完成任务说明、进度
 dataset/tasks/
   nlsdeconv-seqfish-nnls/        空间转录组 NNLS 解卷积（NLSDeconv, Bioinformatics 2025）
@@ -14,6 +14,7 @@ dataset/tasks/
   profiling-braycurtis-errors/   三种宏基因组 profiler 的丰度误差复算（Nature Methods 2021）
   profilers-auprc-detection/     四种 profiler 的检出 AP 与生境排序（Nature Methods 2021）
   spatialprompt-benchmark-ranking/  空间解卷积精度排名 + 50k 运行时加速比（SpatialPrompt, 2024）
+  celltypist-ortholog-asymmetry/  人-鼠同源映射的不对称统计（CellTypist, Science 2022）
 ```
 
 ## 论文表
@@ -42,6 +43,10 @@ dataset/tasks/
 
 与 PaperBench 的差异：PaperBench 要求从零复现整篇论文且禁止看作者代码；本数据集把范围收窄到"论文里一个定义清楚的分析"，允许使用作者发布的数据，但参考实现由我独立写并跑通。
 
+## 题面写法
+
+`STYLE.md` 记录了从 Terminal-Bench-Science 任务题面归纳出的写法规则，以及本仓库一处改前/改后的对照。六道旧题的 `instruction.md` 已按该规则重写。
+
 ## 判定契约
 
 每个任务的 `tests/test.sh` 在容器内执行 `verify.py`，写出 `/logs/verifier/reward.txt`（0.0 或 1.0），并打印一行 JSON 诊断。判定只读任务交付物，不读题面、不调用网络。
@@ -56,6 +61,7 @@ dataset/tasks/
 | `profiling-braycurtis-errors` | reward 1.0，最大误差 0.0 | profiler 顺序/排名颠倒 → 0；最难生境改成 skin → 0 |
 | `profilers-auprc-detection` | reward 1.0，最大误差 0.0 | 按 AP 升序重排 → 0（tool order 不符） |
 | `spatialprompt-benchmark-ranking` | reward 1.0，最大误差 0.0 | 赢家数改成 11 → 0；给缺失 50k 的工具填 0 → 0 |
+| `celltypist-ortholog-asymmetry` | reward 1.0（1147 行） | `n_incomplete_rows` 改成 21809 → 0 |
 
 **未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。
 

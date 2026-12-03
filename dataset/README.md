@@ -2,7 +2,7 @@
 
 本目录只放**逐篇手工撰写**的任务：每道题对应一篇可核对原文与代码的论文，`instruction.md`、`solution/`、`tests/` 都可直接阅读，没有模板拼接、没有批量生成脚本。
 
-## 已完成的任务（6）
+## 已完成的任务（7）
 
 ### 1. `nlsdeconv-seqfish-nnls`
 
@@ -57,6 +57,15 @@
 - **本地实测**：参考解 1.0；把胜场数改成 11 → 0；给 GraphST 填 0 → 0。
 - **已知结论**（供审阅）：SpatialPrompt 平均 rOAUC 0.720 居首（与 GraphST 各赢 5 个细胞类型），50k 时比 RCTD 快 310×。
 
+### 7. `celltypist-ortholog-asymmetry`
+
+- **论文**：Dominguez Conde et al., *Cross-tissue immune cell analysis reveals tissue-specific features in humans*, Science (2022)，CellTypist。
+- **数据**：仓库自带 `celltypist/data/samples/Ensembl105_Human2Mouse_Genes.csv`（558 KB，47,164 行、两列、无表头，两列都可能有空值）。
+- **题目**：按"两列都非空才算可用对"的口径，统计行数、不完整行数、可用对、两侧基因数、单/多同源基因数、一对一配对，并输出多同源基因清单（按伙伴数降序、基因名升序）。
+- **验证**：JSON 九个整数逐一相等；CSV 行数、行序、计数完全一致。
+- **本地实测**：参考解 1.0（1147 行）；把 `n_incomplete_rows` 改成 21809 → 0。
+- **已知结论**（供审阅）：19,019 个人类基因里 1,147 个有 ≥2 个小鼠同源基因，一对一配对 16,757 个，SYCP3 有 105 个。
+
 ## 每个任务的固定结构
 
 ```
@@ -87,7 +96,7 @@
 ## 规模与进度（如实说明）
 
 - 论文索引：32 篇（`../papers.csv`），其中 27 篇有公开代码；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：6 个，覆盖 5 篇论文；逐篇台账见 `../STATUS.md`。
+- 已手写任务：7 个，覆盖 6 篇论文；逐篇台账见 `../STATUS.md`。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

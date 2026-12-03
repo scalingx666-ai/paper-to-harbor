@@ -16,7 +16,7 @@ tags:
 
 # paper-to-harbor
 
-Six **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
+Seven **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
 2021–2025 (one task per paper; two papers carry two tasks with independent questions). Every task ships the real input data, a runnable reference solution, and a verifier that
 returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 
@@ -30,11 +30,13 @@ returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 | `profiling-braycurtis-errors` | Zheng & Huang et al., *Nature Methods* 18:618 (2021) | recompute per-habitat Bray–Curtis error of MPA2 / bracken / kraken2 against simulation truth | 366 KB CSV (470 species × 150 columns) |
 | `profilers-auprc-detection` | Zheng & Huang et al., *Nature Methods* 18:618 (2021) | average precision of four profilers' detection, ranked per habitat | 359 KB CSV (150 × 482) |
 | `spatialprompt-benchmark-ranking` | SpatialPrompt (2024) | accuracy ranking with tie rules plus 50k runtime speed-up against tools with missing runs | 2 CSV sheets exported from the benchmark workbook |
+| `celltypist-ortholog-asymmetry` | CellTypist, Science (2022) | asymmetry statistics of the human-to-mouse ortholog map used for model transfer | 558 KB headerless two-column table |
 
 ## Layout
 
 ```
-papers.csv                    32 papers (2021-2026) with code/data/readiness annotations
+papers.csv                    44 papers (2021-2026) with code/data/readiness annotations
+STYLE.md                      instruction-writing rules taken from Terminal-Bench-Science
 STATUS.md                     per-paper ledger: shipped / needs one more data pull / blocked
 manifest.jsonl                one record per task: file list, bytes, sha256 (16 hex)
 tasks/<task>/
@@ -59,6 +61,7 @@ only the submitted artifacts, never the network.
 | `profiling-braycurtis-errors` | reward 1.0 (max diff 0.0) | reversed ranking → 0; wrong hardest habitat → 0 |
 | `profilers-auprc-detection` | reward 1.0 (max diff 0.0) | re-sorted by ascending AP → 0 |
 | `spatialprompt-benchmark-ranking` | reward 1.0 (max diff 0.0) | win count changed to 11 → 0; 0 filled in for a missing 50k run → 0 |
+| `celltypist-ortholog-asymmetry` | reward 1.0 (1147 rows) | `n_incomplete_rows` changed to 21809 → 0 |
 
 Not yet run: `harbor run -a oracle` inside containers (docker.io unreachable from the authoring
 machine). Each reference solution and verifier was executed locally with the same pinned dependency

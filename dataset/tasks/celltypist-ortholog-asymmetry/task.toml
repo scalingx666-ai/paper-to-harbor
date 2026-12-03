@@ -1,0 +1,35 @@
+schema_version = "1.0"
+artifacts = ["/app/ortholog_summary.json", "/app/multi_ortholog_human.csv"]
+
+[task]
+name = "paper-to-harbor/celltypist-ortholog-asymmetry"
+description = "Quantify the asymmetry of the human-to-mouse ortholog map used for cross-species cell-type model transfer"
+keywords = ["bioinformatics", "orthologs", "single-cell", "data-wrangling", "celltypist"]
+
+[metadata]
+source_paper = "Dominguez Conde et al., Cross-tissue immune cell analysis reveals tissue-specific features in humans, Science (2022)"
+source_url = "https://doi.org/10.1126/science.abl5197"
+source_code = "https://github.com/Teichlab/celltypist"
+data_origin = "celltypist/data/samples/Ensembl105_Human2Mouse_Genes.csv"
+derivation = "handwritten; file shipped byte-identical, no header added and no rows dropped"
+task_type = "analysis"
+difficulty = "easy"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+network_mode = "no-network"

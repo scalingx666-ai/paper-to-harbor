@@ -1,0 +1,11 @@
+{
+  "n_rows": 47164,
+  "n_incomplete_rows": 22307,
+  "n_pairs": 24857,
+  "n_human_genes": 19019,
+  "n_mouse_genes": 20034,
+  "human_single_ortholog_genes": 17872,
+  "human_multi_ortholog_genes": 1147,
+  "mouse_multi_ortholog_genes": 1287,
+  "one_to_one_pairs": 16757
+}

@@ -14,6 +14,7 @@
 | 17 | SpatialPrompt (2024) | `spatialprompt-benchmark-ranking` | 仓库 `Figure2DLPFC_benchamark_results.xlsx` |
 | 23 | ProteinGym (NeurIPS D&B 2023) | `proteingym-taxon-transfer`、`proteingym-assay-size-bias` | 仓库 Spearman DMS-level 表 |
 | 29 | Challenges in benchmarking metagenomic profilers (Nat Methods 2021) | `profiling-braycurtis-errors`、`profilers-auprc-detection` | `profiling_results_table_All.txt`、`D_M_K_m_Raw_AbdTable_1225.txt` |
+| 43 | CellTypist (Science 2022) | `celltypist-ortholog-asymmetry` | 仓库自带 Ensembl105 人-鼠同源表 |
 
 ## 可做，但需要再取一次外部数据（7 篇）
 
@@ -26,8 +27,13 @@
 | 30 | MIME (2023) | 复算 sensitivity/PPV | 仓库无 CSV，需从其 figshare/Zenodo 取结果表 |
 | 31 | Phage detection benchmark (2023) | 复算 AUPRC 排名 | 答案表随论文补充材料发布，需从期刊站点取 |
 | 19 | FlashDeconv (2025) | 用 numpy 复现 sketching 近似 | 仓库无小样例，需按其教程生成一个小规模输入 |
+| 35 | GraphST (2023) | 按空间坐标复算邻接图统计 | 仓库只有 `tissue_positions_list.csv`，表达矩阵在外部 |
+| 39 | DeepST (2022) | 同上，DLPFC 坐标 | 同上 |
+| 40 | Cell2location (2022) | 复算解卷积评测 | 参考与 Visium 数据托管在仓库外 |
+| 41 | GEARS (2023) | 复算扰动预测评测表 | 需下载 Norman 数据集并训练 |
+| 42 | CellBender (2023) | 固定输入/输出的环境 RNA 去除对比 | 需取 10x 小测试集 |
 
-## 阻塞：缺可离线判定的小数据（20 篇）
+## 阻塞：缺可离线判定的小数据（20 篇，其中 5 篇见上表"只差一次取数"）
 
 | id | 论文 | 阻塞原因 |
 |---|---|---|
