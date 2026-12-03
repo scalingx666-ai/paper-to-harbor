@@ -30,11 +30,12 @@
 - 容差按数值性质给：整数精确；浮点给 `rtol`/`atol` 并在 instruction 里写明。
 - 至少要有一个负例能被判 0（错方向、错协变量、漏步骤），且这个负例在 `dataset/README.md` 里记下来。
 
-## 当前 10 道题的合规情况
+## 当前 11 道题的合规情况
 
 | 任务 | instruction 是否是研究问题 | solution 是否用作者 repo | 待办 |
 |---|---|---|---|
-| `pydeseq2-deseq2-parity` | 是（已改写） | 是，pinned `pydeseq2==0.7.0` | 无 |
+| `pydeseq2-deseq2-parity` | 是 | 是，`solution/repo/` 为 v0.7.0 整仓 + `repo.toml` pin | 无 |
+| `harmonypy-harmony2-parity` | 是 | 是，`solution/repo/` 为 v2.1.0 整仓 + `repo.toml` pin | 无 |
 | `nlsdeconv-seqfish-nnls` | 否，仍是"按规格算比例" | 否，自写 NNLS | 换成仓库 `Deconv` 类；需处理 136 MB `sc.h5ad`（裁到 marker 子集后再 vendor） |
 | `proteingym-taxon-transfer`、`proteingym-assay-size-bias` | 否 | 否 | 改成跑 ProteinGym 官方 `scripts/` 的评估入口 |
 | `profiling-braycurtis-errors`、`profilers-auprc-detection` | 否 | 否 | 改成跑 re-benchmarking 仓库的评测脚本 |
@@ -44,3 +45,5 @@
 | `celltypist-ortholog-asymmetry` | 否 | 否 | 重做成"用 CellTypist 注释组织并复现各组织免疫组成" |
 
 改造顺序按数据可得性：CellTypist（模型可下载）→ ProteinGym（表已在仓库）→ GraphST/DeepST（需 torch 与表达矩阵）→ 其余。
+
+改造进度：11 道题里已有 2 道完全合规（`pydeseq2-deseq2-parity`、`harmonypy-harmony2-parity`），其余 9 道按上表最后一列的待办逐道改。

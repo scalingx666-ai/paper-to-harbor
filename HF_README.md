@@ -16,8 +16,8 @@ tags:
 
 # paper-to-harbor
 
-Ten **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
-2021–2025 (one task per paper; two papers carry two tasks with independent questions). Every task ships the real input data, a runnable reference solution, and a verifier that
+Eleven **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
+2021–2025 (one task per paper; two papers carry two tasks with independent questions. Two tasks follow the research-question form: the instruction states the paper question, and the solution is the authors' repository vendored whole under `solution/repo/`). Every task ships the real input data, a runnable reference solution, and a verifier that
 returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 
 ## Tasks

@@ -2,7 +2,7 @@
 
 本目录只放**逐篇手工撰写**的任务：每道题对应一篇可核对原文与代码的论文，`instruction.md`、`solution/`、`tests/` 都可直接阅读，没有模板拼接、没有批量生成脚本。
 
-## 已完成的任务（10）
+## 已完成的任务（11）
 
 ### 1. `nlsdeconv-seqfish-nnls`
 
@@ -94,6 +94,16 @@
 - **验证**：表头、行序、基因名精确，六个统计量按 `rtol=1e-2, atol=1e-10` 与 R 输出比对；`n_sig_condition=3`、`n_sig_group=5`、top gene 分别为 `gene2` / `gene4`。
 - **本地实测**：参考解 1.0（PyDESeq2 与 R 的 LFC 差 2e-6、p 值差 1.4e-4）；把 `~condition` 的表当成双因素结果 → 0，反转 contrast → 0，漏掉 shrink → 0。
 
+### 11. `harmonypy-harmony2-parity`（第二道复现型任务，solution 为整仓 vendored）
+
+- **论文**：Korsunsky et al., *Fast, sensitive and accurate integration of single-cell data with Harmony*, Nature Methods (2019)；代码取 `slowkow/harmonypy` v2.1.0（C++/Armadillo 重实现）。
+- **复现对象**：论文的核心主张——同一套 soft k-means 在低维嵌入上吸收供体位移后，重实现应当落在 R 原版同一个解上。仓库为这件事冻结了一份 R（harmony2 分支）跑出的参考嵌入 `data/pbmc_3500_pcs_harmony2.tsv.gz`。
+- **数据**：`pbmc_3500_pcs.tsv.gz`（3,500 细胞 × 30 PC）与 `pbmc_3500_meta.tsv.gz`（`donor`, `cell`），原样取自仓库，未裁剪。
+- **题目**：交出 `/app/harmonized.csv`（`cell,PC1..PC30`，3,500 行）与 `/app/parity.json`（细胞数、PC 数、簇数、迭代次数、首末目标值）。
+- **参考解**：`solution/repo/` 是整仓（去掉 `.git`、figures、notebooks 与 79 MB `data/`），`solution/repo.toml` 记 URL + commit；`solve.sh` 只调 `solution/adapter.py`，adapter 只读 TSV、调 `harmonypy.run_harmony`、写两个文件，算法全在仓库里。
+- **验证**：30 个 PC 逐个与 R 参考嵌入算 Pearson，每个 ≥ 0.99、均值 ≥ 0.995；`n_clusters`、`n_harmony_iterations` 精确，首末目标值 `rtol=1e-2`。
+- **本地实测**：参考解 1.0（min 0.998455、mean 0.999138，K=100、6 次迭代、目标 795.33→644.20，与仓库测试声明的 ≥0.998 一致）；两种错法判 0——直接把未校正的 PC 交上去（PC4 相关 0.825）、簇数写 50。重复运行与 `ncores=1` 的结果逐位相同。
+
 ## 每个任务的固定结构
 
 ```
@@ -105,7 +115,9 @@
     data/               真实输入数据（体量见下）
   solution/
     solve.sh            入口
-    solve.py            参考实现
+    repo/               作者仓库（vendored，去 .git）
+    repo.toml           URL + commit + 入口 + 参考基准来源
+    adapter.py         只做 IO 的驱动（可选）
   tests/
     Dockerfile          验证镜像
     test.sh             入口，写 /logs/verifier/reward.txt
@@ -123,8 +135,8 @@
 
 ## 规模与进度（如实说明）
 
-- 论文索引：32 篇（`../papers.csv`），其中 27 篇有公开代码；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：10 个，覆盖 8 篇论文；逐篇台账见 `../STATUS.md`（45 行全覆盖）。
+- 论文索引：46 篇（`../papers.csv`）；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
+- 已手写任务：11 个，覆盖 9 篇论文；其中 2 道已按 `../TASK_ANATOMY.md` 改造成"研究问题 + 整仓参考解 + 仓库冻结参考值"，其余 9 道待改。逐篇台账见 `../STATUS.md`（46 行全覆盖）。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

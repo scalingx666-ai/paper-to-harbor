@@ -5,7 +5,7 @@
 ## 目录
 
 ```
-papers.csv            44 篇论文索引（2021–2026，39 篇有公开代码）
+papers.csv            46 篇论文索引（2019–2026，40 篇有公开代码）
 dataset/README.md     任务撰写协议、已完成任务说明、进度
 dataset/tasks/
   nlsdeconv-seqfish-nnls/        空间转录组 NNLS 解卷积（NLSDeconv, Bioinformatics 2025）
@@ -18,6 +18,7 @@ dataset/tasks/
   graphst-layer-spatial-coherence/  Visium 六边形晶格与皮层分层空间连贯性（GraphST, Nat Commun 2023）
   deepst-cortical-depth-axis/      12 张 DLPFC 切片的皮层深度轴一致性核查（DeepST, NAR 2022）
   pydeseq2-deseq2-parity/          跑 PyDESeq2 复现论文与 R DESeq2 的对比表（Bioinformatics 2023）
+  harmonypy-harmony2-parity/       Harmony 的 C++ 重实现与 R 版嵌入逐位对齐（Nat Methods 2019）
 ```
 
 ## 论文表

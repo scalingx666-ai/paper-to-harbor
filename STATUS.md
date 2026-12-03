@@ -1,10 +1,10 @@
-# 45 篇论文 → 逐篇状态
+# 46 篇论文 → 逐篇状态
 
-目标：`papers.csv` 里每一篇都对应一道 Harbor 任务。本文件是进度台账，三张表覆盖全部 45 行，每篇只出现一次。"只差一次取数"写的是缺哪个具体文件；"阻塞"写的是这一篇为什么还不能变成可离线判定的题。
+目标：`papers.csv` 里每一篇都对应一道 Harbor 任务。本文件是进度台账，三张表覆盖全部 46 行，每篇只出现一次。"只差一次取数"写的是缺哪个具体文件；"阻塞"写的是这一篇为什么还不能变成可离线判定的题。
 
-验收口径写在 `TASK_ANATOMY.md`：instruction 提研究问题（论文的 idea），solution 用作者开源的整套代码，verifier 对论文/仓库发布的参考数值。`pydeseq2-deseq2-parity` 是唯一完全合规的一道，其余 9 道按该文件的待办逐道改造。
+验收口径写在 `TASK_ANATOMY.md`：instruction 提研究问题（论文的 idea），solution 用作者开源的整套代码，verifier 对论文/仓库发布的参考数值。已按这条线改造完成两道：`pydeseq2-deseq2-parity`（vendored 整仓 + pinned tag）、`harmonypy-harmony2-parity`（vendored 整仓 + 仓库自带 R 参考嵌入）。其余 9 道按该文件的待办逐道改造。
 
-## 已交付（8 篇论文 / 10 道题）
+## 已交付（9 篇论文 / 11 道题）
 
 | id | 论文 | 任务 | 数据来源 |
 |---|---|---|---|
