@@ -4,31 +4,33 @@
 
 ## 已完成的任务（11）
 
-### 1. `nlsdeconv-seqfish-nnls`
+### 1. `nlsdeconv-seqfish-nnls`（复现型）
 
 - **论文**：Chen & Chen, *NLSDeconv: an efficient cell-type deconvolution method for spatial transcriptomics data*, Bioinformatics 41(1) btae747 (2025)。
-- **数据**：论文仓库 `tinachentc/NLSDeconv` 自带的 seqFISH+ 示例，取单细胞参考与 71 个 spot 的共有基因、按方差留 2000 个基因，压缩为 1.6 MB 的 `npz`。
-- **题目**：按题面给定的流程（每行归一化到 1e4、log1p、按细胞类型取均值签名、逐 spot 非负最小二乘、比例归一到 1）输出 71×6 的细胞类型比例。
-- **验证**：`tests/verify.py` 与冻结的参考矩阵逐元素比对，RMSE ≤ 1e-6、行和 = 1 ± 1e-6、非负、每个 spot 的主细胞类型一致。
-- **本地实测**：参考解 reward=1.0；列顺序打乱 reward=0；行顺序打乱 reward=0。
+- **研究问题**：在 seqFISH+ 空间切片上，作者的解卷积模型能否把每个 spot 分解成六种脑细胞类型的比例。
+- **数据**：仓库 `tinachentc/NLSDeconv`（commit `3bbe0a5`）自带 seqFISH+ 示例；`environment/data/deconv_input.npz` 为 71 spots × 2000 基因的空间矩阵、1691 细胞的参考矩阵、类型标签与基因名。
+- **参考解**：`solution/repo/` vendored 仓库 `deconv.py / preprocess.py / plot.py` 等文件；`solution/solve.py` 只把 npz 拼成 AnnData，调仓库 `Deconv(ad_sc, ad_st, flist=...).SLS()`（仓库 main_example 默认的闭形式最小二乘路径），不重写方法。torch / numpy / pandas / scipy / sklearn / anndata 版本写进镜像 Dockerfile。
+- **验证**：基准 `tests/expected/proportions_reference.csv` 由仓库 SLS 输出冻结；RMSE ≤ 1e-6、行和 = 1 ± 1e-6、非负、主类型一致。
+- **本地实测**：参考解 reward=1.0（RMSE 5.05e-9）；列顺序打乱 0；行顺序打乱 0。
 
-### 2. `proteingym-taxon-transfer`
+### 2. `proteingym-taxon-transfer`（复现型）
 
-- **论文**：Notin et al., *ProteinGym: Large-scale benchmarks for protein fitness prediction and design*, NeurIPS Datasets & Benchmarks (2023)。
-- **数据**：仓库 `OATML-Markslab/ProteinGym` 的 `DMS_substitutions_Spearman_DMS_level.csv`（217 个 DMS 实验 × 97 个零样本模型），只删去无关元数据列、规范列名，数值未改动。
-- **题目**：分 taxon（Human / Prokaryote / Eukaryote / Virus）算每个模型的中位 Spearman，找出总体最优、跨 taxon 最稳与最不稳的模型，并算 Human 与 Virus 两个中位数向量的 Spearman 秩相关（衡量模型排名能否跨物种迁移）。
-- **验证**：`tests/verify.py` 校验 97×5 的中位数矩阵（1e-9）与模型顺序，以及 `summary.json` 的三个模型名与秩相关（1e-6）。参考值由 `tests/expected/taxon_medians_reference.csv` 唯一确定。
-- **本地实测**：参考解 reward=1.0；颠倒模型顺序 reward=0（报 "model order does not follow the input columns"）。
-- **已知结论**（供审阅，非题目提示）：总体最优为 VenusREM（中位 0.547），Human 与 Virus 的模型排名秩相关仅 0.431，说明零样本排序在物种间迁移有限。
+- **论文**：Notin et al., *ProteinGym: Large-scale benchmarks for protein fitness prediction and design*, NeurIPS D&B (2023)。
+- **研究问题**：零样本蛋白质模型在不同物种（Human / Other_Eukaryote / Prokaryote / Virus）上的 Spearman 表现如何，哪个模型总体最强。
+- **数据**：仓库 `OATML-Markslab/ProteinGym`（commit `144fe22`）的 DMS-level Spearman 表 + `reference_files/DMS_substitutions.csv` 派生的 `assay_reference.csv`（UniProt_ID / Taxon / Selection Type）。
+- **参考解**：`solution/repo/` vendored 仓库 `performance_DMS_benchmarks.py`、`constants.json`、`config.json`、`utils/` 与参考映射；`solve.py` 按仓库官方口径两级聚合（先按 UniProt_ID 分组均值，再按 Taxon 分组均值），输出 `taxon_summary.csv`（`model,overall,Human,Other_Eukaryote,Prokaryote,Virus`，97 行按 overall desc）与 `summary.json`。
+- **验证**：基准是仓库发布的 `Summary_performance_DMS_substitutions_Spearman.csv`，容差 5e-4；参考解 max error 0.0。
+- **本地实测**：参考解 reward=1.0；列序/模型名错配判 0。
+- **已知结论**（供审阅）：总体冠军 `AIDO Protein-RAG (16B)`，overall 0.518，四个 taxon 第一也是它。
 
-### 3. `proteingym-assay-size-bias`
+### 3. `proteingym-assay-size-bias`（复现型）
 
-- **论文**：同 `proteingym-taxon-transfer`（Notin et al., NeurIPS D&B 2023），换一个科学问题：零样本分数到底是"模型强"还是"实验体量/选择类型"带来的。
-- **数据**：同一张 Spearman 表的另一个切片——保留 `Number of Mutants`、`Selection Type`、`Taxon` 与 97 个模型列（137 KB）。原始表里 97 个模型共有 17 个空格子（例如 Protriever 只覆盖 200/217 个实验），**空格原样保留**，这正是本题的考点之一。
-- **题目**：逐模型算"分数 ~ log10(突变体数)"的 Spearman 相关（只用该模型非空的实验，并报出覆盖数）；按 5 种选择类型（Activity / Binding / Expression / OrganismalFitness / Stability）算各模型中位数；汇总最难与最简单的选择类型、Stability 上最好的模型。
-- **验证**：`tests/verify.py` 校验 97 行、行按模型名升序、`n_assays` 精确相等、其余 6 列 1e-6，以及 `summary.json` 六个键与参考值。
-- **本地实测**：参考解 reward=1.0；把 Protriever 的 `n_assays` 从 200 改成 217 reward=0；某行 Stability 中位数 +1e-4 reward=0；最难选择类型改成 Activity reward=0。
-- **已知结论**（供审阅）：最难的选择类型是 Binding、最易的是 Stability；体量相关普遍偏负（模型越大规模数据集反而不占优），最正的是 xTrimoPGLM-3B-CLM。
+- **论文**：同 `proteingym-taxon-transfer`，换论文另一张汇总表：按选择类型（Activity / Binding / Expression / OrganismalFitness / Stability）衡量模型表现。
+- **数据**：同一仓库 commit 的 DMS-level 表 + 同一 `assay_reference.csv`。
+- **参考解**：复用同一 vendored 仓库脚本，按 UniProt_ID → Selection Type 两级聚合，输出 `selection_type_summary.csv`（五列选择类型均值）与 `summary.json`（最难/最易选择类型、Stability 最佳模型及其分数）。
+- **验证**：基准为发布 Summary 的 `Function_*` 列，容差 5e-4；参考解 max diff 0.0，97 行。
+- **本地实测**：参考解 reward=1.0；选择类型归错组、Stability 分数 +1e-4 判 0。
+- **已知结论**（供审阅）：最难 `Binding`（0.3315），最易 `Stability`（0.4666），Stability 最佳 `ProSST (K=2048)` 0.653。
 
 ### 4. `profiling-braycurtis-errors`
 
@@ -50,25 +52,27 @@
 - **本地实测**：参考解 1.0（max abs diff 0.0）；压低 Bracken 分数 → 0。
 - **已知结论**（供审阅）：Bracken 0.99037 > Kraken2 0.98803 > MPA2 0.98796 > mOTUs2 0.97646；gut 最难、vaginal 最易。
 
-### 6. `spatialprompt-benchmark-ranking`
+### 6. `spatialprompt-benchmark-ranking`（复现型）
 
-- **论文**：SpatialPrompt（2024，spot 解卷积工具）。
-- **数据**：仓库 `Figure2DLPFC_benchamark_results.xlsx` 的两个 sheet 导出为 CSV：`roauc_by_celltype.csv`（11 细胞类型 × 8 工具）与 `runtime_by_scale.csv`（8 工具 × 4 个规模，`Tool ` / `5k ` 带尾随空格，GraphST 与 SONAR 无 50k）。
-- **题目**：算每个工具的平均 rOAUC 与排名、逐细胞类型"并列都算赢"的胜场数、相对 SpatialPrompt 的 50k 加速比（缺跑数的留空），并给出最慢工具及其加速比。
-- **验证**：8 行、排名顺序、胜场数精确、`mean_roauc` 与 `speedup_at_50k` 1e-6，且 NaN 只能出现在 GraphST / SONAR。
-- **本地实测**：参考解 1.0；把胜场数改成 11 → 0；给 GraphST 填 0 → 0。
-- **已知结论**（供审阅）：SpatialPrompt 平均 rOAUC 0.720 居首（与 GraphST 各赢 5 个细胞类型），50k 时比 RCTD 快 310×。
+- **论文**：SpatialPrompt: spatially aware scalable and accurate spot deconvolution in spatial transcriptomics (2024)。
+- **研究问题**：在发布的 DLPFC 解卷积基准上，SpatialPrompt 相对其余七个工具的 rOAUC 排名与 50k 规模运行时优势。
+- **数据**：仓库 `swainasish/SpatialPrompt`（commit `b194d38`）发布的 `Figures/figure2/Figure2DLPFC_benchamark_results.xlsx`；两个 sheet 导出为 `roauc_by_celltype.csv`、`runtime_by_scale.csv`。
+- **参考解**：`solution/repo/` vendored 仓库 `benchmark/`、`py_package/`、xlsx、LICENSE、README；`solve.py` 按发布工作簿口径复现 mean rOAUC、胜场、rank 与 50k 相对加速比，不重算预测分数。
+- **验证**：8 行、排名顺序、胜场数精确、`mean_roauc` 与 speed-up 1e-6，NaN 只出现在 GraphST / SONAR；基准冻结自发布工作簿。
+- **本地实测**：参考解 1.0（max roauc diff 0.0）；胜场数改 11 → 0；给 GraphST 填 0 → 0。
+- **已知结论**（供审阅）：SpatialPrompt 0.7201 居首（5 胜），GraphST 0.7068 次之（5 胜），最慢 RCTD，相对加速比 310.2。
 
-### 7. `celltypist-ortholog-asymmetry`
+### 7. `celltypist-ortholog-asymmetry`（复现型）
 
 - **论文**：Dominguez Conde et al., *Cross-tissue immune cell analysis reveals tissue-specific features in humans*, Science (2022)，CellTypist。
-- **数据**：仓库自带 `celltypist/data/samples/Ensembl105_Human2Mouse_Genes.csv`（558 KB，47,164 行、两列、无表头，两列都可能有空值）。
-- **题目**：按"两列都非空才算可用对"的口径，统计行数、不完整行数、可用对、两侧基因数、单/多同源基因数、一对一配对，并输出多同源基因清单（按伙伴数降序、基因名升序）。
-- **验证**：JSON 九个整数逐一相等；CSV 行数、行序、计数完全一致。
-- **本地实测**：参考解 1.0（1147 行）；把 `n_incomplete_rows` 改成 21809 → 0。
-- **已知结论**（供审阅）：19,019 个人类基因里 1,147 个有 ≥2 个小鼠同源基因，一对一配对 16,757 个，SYCP3 有 105 个。
+- **研究问题**：作者人-鼠同源基因映射表里，有多少一对一、多少多对多同源，两侧不对称程度如何。
+- **数据**：仓库 `Teichlab/celltypist`（commit `fe35756`）自带 `Ensembl105_Human2Mouse_Genes.csv`（47,164 行、两列、无表头），shipped 数据与该文件 byte-identical。
+- **参考解**：`solution/repo/` vendored 仓库 `models.py / samples.py / logger.py` 与样本映射；`solve.py` 复刻 `Model.convert` 的无表头读取、dropna、drop_duplicates、1:1 过滤口径做统计。
+- **验证**：JSON 九个整数逐一相等；多同源 CSV 行数/行序/计数完全一致；基准冻结自 shipped 映射表。
+- **本地实测**：参考解 1.0（1147 行）；少一行 → 0；`n_pairs` 改错 → 0。
+- **已知结论**（供审阅）：19,019 个人类基因里 1,147 个有 ≥2 个小鼠同源基因，一对一配对 16,757 个。
 
-### 8. `graphst-layer-spatial-coherence`
+### 8. `graphst-layer-spatial-coherence`（阻塞，未合规）
 
 - **论文**：Long et al., *Spatially informed clustering, integration, and deconvolution of spatial transcriptomics with GraphST*, Nature Communications (2023)。
 - **数据**：仓库 `Data/151673/metadata.tsv` 取七列（barcode/tissue/row/col/Cluster/discard/sum_umi），4,226 个 spot。
@@ -77,7 +81,7 @@
 - **本地实测**：参考解 1.0（coherence 0.6127）；`n_edges` 改成 12150 → 0。
 - **已知结论**（供审阅）：4,181 个保留 spot、12,152 条边、74.6% 为层内边；cluster 2 最连贯（0.817），cluster 3 最碎（0.245）。
 
-### 9. `deepst-cortical-depth-axis`
+### 9. `deepst-cortical-depth-axis`（阻塞，未合规）
 
 - **论文**：Xu et al., *DeepST: identifying spatial domains in spatial transcriptomics by deep learning*, Nucleic Acids Research (2022)。
 - **数据**：仓库 `data/DLPFC/<slice>/metadata.tsv` 取六列（barcode/sample_name/row/col/layer_guess/discard），12 张切片，2.1 MB。
@@ -85,6 +89,7 @@
 - **验证**：五个整数精确、层名精确、`max_depth_sd` 1e-6；CSV 行序、切片/层顺序、三个整数列精确、`mean_row` 1e-6。
 - **本地实测**：参考解 1.0（64 行、42,507 个 spot、12/12 单调、Layer3 漂移最大 sd=0.2328）；`monotone_slices` 改成 11 → 0。
 - **已知结论**（供审阅）：12 张切片全部单调，说明 array row 是稳定的皮层深度轴；Layer1 与 Layer6 归一化后恒为 0 与 1，Layer3 的层间位置最不稳（0.233），Layer5 最稳（0.085）。
+- **阻塞原因**：现有题面只在 metadata 上做统计，solution 为自写晶格/深度轴分析，不符合复现口径。合规改造需要仓库 `filtered_feature_bc_matrix.h5` 全表达矩阵 + torch 训练出的 domain 标签（GraphST），或 12 切片全表达矩阵 + DeepST 训练 domain 标签（DeepST）；两者仓库均未随附冻结 ARI/NMI 参考表，暂按阻塞登记。
 
 ### 10. `pydeseq2-deseq2-parity`（第一道复现型任务）
 
@@ -138,7 +143,7 @@
 ## 规模与进度（如实说明）
 
 - 论文索引：46 篇（`../papers.csv`）；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：11 个，覆盖 9 篇论文；其中 4 道已按 `../TASK_ANATOMY.md` 改造成"研究问题 + 整仓参考解 + 仓库冻结参考值"，其余 7 道待改。逐篇台账见 `../STATUS.md`（46 行全覆盖）。
+- 已手写任务：11 个，覆盖 9 篇论文；其中 9 道已按 `../TASK_ANATOMY.md` 改造成"研究问题 + 整仓参考解 + 仓库冻结参考值"；`graphst-layer-spatial-coherence`、`deepst-cortical-depth-axis` 两道阻塞（缺全表达矩阵与冻结训练产物），逐篇台账见 `../STATUS.md`（46 行全覆盖）。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

@@ -3,16 +3,16 @@ artifacts = ["/app/tool_scores.csv", "/app/summary.json"]
 
 [task]
 name = "paper-to-harbor/spatialprompt-benchmark-ranking"
-description = "Re-score the SpatialPrompt DLPFC benchmark: accuracy ranking with tie rules plus 50k runtime speed-up against a tool with missing runs"
-keywords = ["bioinformatics", "spatial-transcriptomics", "benchmark-reanalysis", "ranking", "runtime"]
+description = "Reproduce the released DLPFC deconvolution benchmark: tool ranking by per-cell-type rOAUC and 50k runtime speed-up against SpatialPrompt"
+keywords = ["bioinformatics", "spatial-transcriptomics", "benchmark", "ranking", "runtime"]
 
 [metadata]
 source_paper = "SpatialPrompt: spatially aware scalable and accurate tool for spot deconvolution in spatial transcriptomics (2024)"
-source_url = "https://github.com/swainasish/SpatialPrompt"
+source_url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11127982/"
 source_code = "https://github.com/swainasish/SpatialPrompt"
 data_origin = "Figures/figure2/Figure2DLPFC_benchamark_results.xlsx, sheets deconvolution_roauc and deconvolution_time"
-derivation = "handwritten; the two sheets were exported to CSV unchanged, header whitespace left as in the workbook"
-task_type = "analysis"
+derivation = "reproduction; solution vendors the released repository and benchmark workbook, adapter reproduces the figure-2 ranking over the exported sheets, expected values are the frozen released summary"
+task_type = "reproduction"
 difficulty = "medium"
 
 [verifier]

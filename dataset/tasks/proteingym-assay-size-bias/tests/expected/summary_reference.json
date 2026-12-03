@@ -1,8 +1,6 @@
 {
-  "most_size_sensitive_model": "xTrimoPGLM-3B-CLM",
-  "least_size_sensitive_model": "ProSST (K=128)",
   "hardest_selection_type": "Binding",
   "easiest_selection_type": "Stability",
-  "best_model_on_stability": "VenusREM",
-  "rho_of_best_model_on_stability": -0.22256746620340437
+  "best_model_on_stability": "ProSST (K=2048)",
+  "stability_of_best_model": 0.653
 }

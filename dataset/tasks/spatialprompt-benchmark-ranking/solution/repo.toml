@@ -1,0 +1,7 @@
+# The released code and benchmark output this task is solved with: the
+# SpatialPrompt repository at the pinned commit, vendored under solution/repo/.
+url = "https://github.com/swainasish/SpatialPrompt"
+commit = "b194d38ca9406c53f5ca4183d7c6ca0264b2f373"
+entry = "Figures/figure2/Figure2DLPFC_benchamark_results.xlsx, sheets deconvolution_roauc and deconvolution_time; benchmark/ holds the per-tool scoring scripts"
+reference = "the released DLPFC benchmark workbook; shipped roauc_by_celltype.csv and runtime_by_scale.csv are its two sheets exported unchanged"
+adapter = "solution/solve.py ranks the tools by the released per-cell-type rOAUC and expresses 50k runtime relative to SpatialPrompt, exactly as the figure-2 benchmark summary does; no tool score is recomputed"

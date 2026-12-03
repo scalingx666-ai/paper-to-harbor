@@ -45,7 +45,7 @@ dataset/tasks/
 - **PaperBenchX**（arXiv:2610.39744）：跨学科的复现任务必须提供 domain-native 环境与可重放的证据，而不是只比一个数字。这里体现为：输入数据随任务发布、参考实现可运行、判定脚本只读交付物。
 - **BioCoder**（arXiv:2308.16458）：生信任务的可执行性优先于文本相似度。
 
-与 PaperBench 的差异：PaperBench 要求从零复现整篇论文且禁止看作者代码；本数据集把范围收窄到"论文里一个定义清楚的分析"，允许使用作者发布的数据，但参考实现由我独立写并跑通。
+与 PaperBench 的差异：PaperBench 要求从零复现整篇论文且禁止看作者代码；本数据集把范围收窄到"论文里一个定义清楚的研究问题"，使用作者发布的数据，参考解直接调用作者开源仓库（vendored 或 pinned commit），adapter 只做 IO，不重写方法。
 
 ## 题面写法
 
@@ -59,15 +59,15 @@ dataset/tasks/
 
 | 任务 | 参考解 | 失败样例 |
 |---|---|---|
-| `nlsdeconv-seqfish-nnls` | reward 1.0，RMSE 0.0 | 列顺序错 → 0；行顺序错 → 0（RMSE 0.144） |
-| `proteingym-taxon-transfer` | reward 1.0，median 误差 0.0 | 模型顺序颠倒 → 0；最优模型改错 → 0 |
+| `nlsdeconv-seqfish-nnls` | reward 1.0，RMSE 5.05e-9 | 列顺序错 → 0；行顺序错 → 0（RMSE 0.202） |
+| `proteingym-taxon-transfer` | reward 1.0，最大误差 0.0（对发布 leaderboard，容差 5e-4） | 模型顺序错 → 0；最优模型改错 → 0 |
 | `proteingym-assay-size-bias` | reward 1.0，97 行最大误差 0.0 | 某模型 n_assays 改成 217 → 0；Stability 中位数 +1e-4 → 0；最难选择类型改错 → 0 |
 | `profiling-braycurtis-errors` | reward 1.0，最大误差 0.0 | profiler 顺序/排名颠倒 → 0；最难生境改成 skin → 0 |
 | `profilers-auprc-detection` | reward 1.0，最大误差 0.0 | 按 AP 升序重排 → 0（tool order 不符） |
 | `spatialprompt-benchmark-ranking` | reward 1.0，最大误差 0.0 | 赢家数改成 11 → 0；给缺失 50k 的工具填 0 → 0 |
 | `celltypist-ortholog-asymmetry` | reward 1.0（1147 行） | `n_incomplete_rows` 改成 21809 → 0 |
-| `graphst-layer-spatial-coherence` | reward 1.0（coherence 0.6127） | `n_edges` 改成 12150 → 0 |
-| `deepst-cortical-depth-axis` | reward 1.0（12/12 切片单调） | `monotone_slices` 改成 11 → 0 |
+| `graphst-layer-spatial-coherence` **阻塞，未合规** | 旧 metadata 统计题 reward 1.0，待补全表达矩阵与训练产物后改造 | — |
+| `deepst-cortical-depth-axis` **阻塞，未合规** | 旧 metadata 统计题 reward 1.0，待补全表达矩阵与训练产物后改造 | — |
 | `pydeseq2-deseq2-parity` | reward 1.0（3/5 显著基因与 R 一致） | 把 `~condition` 的结果当成 `~condition + group` → 0 |
 
 **未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。

@@ -1,0 +1,7 @@
+{
+  "best_overall_model": "AIDO Protein-RAG (16B)",
+  "best_human_model": "AIDO Protein-RAG (16B)",
+  "best_eukaryote_model": "AIDO Protein-RAG (16B)",
+  "best_prokaryote_model": "AIDO Protein-RAG (16B)",
+  "best_virus_model": "AIDO Protein-RAG (16B)"
+}

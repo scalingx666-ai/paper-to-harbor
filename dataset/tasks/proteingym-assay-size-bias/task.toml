@@ -1,23 +1,26 @@
 schema_version = "1.0"
-artifacts = ["/app/size_bias.csv", "/app/summary.json"]
+artifacts = [
+  "/app/selection_type_summary.csv",
+  "/app/summary.json",
+]
 
 [task]
 name = "paper-to-harbor/proteingym-assay-size-bias"
-description = "Test whether ProteinGym zero-shot scores are driven by assay size or selection type, handling partially evaluated models"
-keywords = ["bioinformatics", "protein-fitness", "missing-data", "statistics", "proteingym"]
+description = "Reproduce the released ProteinGym substitutions leaderboard per selection type: per-model Function_* means, hardest/easiest type and the Stability leader"
+keywords = ["bioinformatics", "protein-fitness", "benchmark", "selection-type", "spearman"]
 
 [metadata]
-source_paper = "Notin et al., ProteinGym: Large-Scale Benchmarks for Protein Fitness Prediction, NeurIPS D&B (2023)"
-source_url = "https://proteingym.org"
+source_paper = "Notin et al., ProteinGym, NeurIPS Datasets & Benchmarks 2023"
+source_url = "https://papers.nips.cc/paper_files/paper/2023/hash/12c54018c0d044ac54c5c08d0a7d06a-Abstract-Datasets_and_Benchmarks.html"
 source_code = "https://github.com/OATML-Markslab/ProteinGym"
-data_origin = "benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv"
-derivation = "handwritten; UniProt/MSA columns dropped, column names normalised, missing cells preserved"
-task_type = "analysis"
+data_origin = "benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv and reference_files/DMS_substitutions.csv"
+derivation = "reproduction; solution vendors the released benchmark repository and applies its two-level selection-type summary aggregation, expected values are the released Summary_performance_DMS_substitutions_Spearman.csv"
+task_type = "reproduction"
 difficulty = "medium"
 
 [verifier]
 environment_mode = "separate"
-timeout_sec = 900.0
+timeout_sec = 600.0
 
 [verifier.environment]
 network_mode = "no-network"

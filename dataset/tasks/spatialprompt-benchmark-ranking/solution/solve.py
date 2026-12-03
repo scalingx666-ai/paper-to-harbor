@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Reference solution: SpatialPrompt benchmark accuracy ranking + 50k runtime speed-up."""
+"""I/O adapter over the released SpatialPrompt DLPFC benchmark workbook.
+
+The released benchmark (solution/repo/Figures/figure2/Figure2DLPFC_benchamark_results.xlsx)
+records each tool's per-cell-type rOAUC and its runtime at the four atlas scales.
+This script reads the two exported sheets shipped with the task, reproduces the
+figure-2 ranking (mean rOAUC, per-cell-type wins, 50k speed-up relative to
+SpatialPrompt) and writes the summary. No predictor score is recomputed here.
+"""
 import json
 import os
 from pathlib import Path

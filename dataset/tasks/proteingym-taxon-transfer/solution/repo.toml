@@ -1,0 +1,7 @@
+# The released code this task is solved with: the ProteinGym benchmark repository
+# at the pinned commit, vendored under solution/repo/.
+url = "https://github.com/OATML-Markslab/ProteinGym"
+commit = "144fe22b07dfaeec2b366f2346203a9838a55b4c"
+entry = "proteingym/performance_DMS_benchmarks.py -- per-model Taxa_* and Average_Spearman summary aggregation (groupby UniProt_ID then Taxon / Selection Type)"
+reference = "benchmarks/DMS_zero_shot/substitutions/Spearman/Summary_performance_DMS_substitutions_Spearman.csv, the released model-level leaderboard this task reproduces"
+adapter = "solution/solve.py merges the released assay reference and applies the repository's two-level UniProt-then-taxon / UniProt-then-selection-type means; no ranking statistic is redefined"

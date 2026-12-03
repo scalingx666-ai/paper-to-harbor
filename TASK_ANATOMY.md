@@ -36,15 +36,16 @@
 |---|---|---|---|
 | `pydeseq2-deseq2-parity` | 是 | 是，`solution/repo/` 为 v0.7.0 整仓 + `repo.toml` pin | 无 |
 | `harmonypy-harmony2-parity` | 是 | 是，`solution/repo/` 为 v2.1.0 整仓 + `repo.toml` pin | 无 |
-| `nlsdeconv-seqfish-nnls` | 否，仍是"按规格算比例" | 否，自写 NNLS | 换成仓库 `Deconv` 类；需处理 136 MB `sc.h5ad`（裁到 marker 子集后再 vendor） |
-| `proteingym-taxon-transfer`、`proteingym-assay-size-bias` | 否 | 否 | 改成跑 ProteinGym 官方 `scripts/` 的评估入口 |
+| `nlsdeconv-seqfish-nnls` | 是 | 是，`solution/repo/` 为 NLSDeconv 整仓子集，`Deconv.SLS()` 闭形式最小二乘；torch/依赖写进镜像 | 无 |
+| `proteingym-taxon-transfer` | 是 | 是，`solution/repo/` 为 ProteinGym 仓库子集，复现仓库两级 UniProt→Taxon 汇总；基准为发布的 Summary leaderboard | 无 |
+| `proteingym-assay-size-bias` | 是 | 是，同一仓库子集，复现 UniProt→Selection Type 两级汇总；基准为发布的 Function_* 列 | 无 |
 | `profiling-braycurtis-errors` | 是 | 是，`solution/repo/` 为仓库 R 脚本，`vegan::vegdist(method="bray")` | 无 |
 | `profilers-auprc-detection` | 是 | 是，`solution/repo/` 为仓库 notebook，`precision_recall_curve + auc` | 无 |
-| `spatialprompt-benchmark-ranking` | 否 | 否 | 同上，跑 SpatialPrompt 的 benchmark 脚本 |
-| `graphst-layer-spatial-coherence` | 否 | 否 | 重做成"用 GraphST 聚类 DLPFC 并复现 ARI"，需要 torch |
-| `deepst-cortical-depth-axis` | 否 | 否 | 重做成"用 DeepST 跑 151673 并复现其 domain 一致性" |
-| `celltypist-ortholog-asymmetry` | 否 | 否 | 重做成"用 CellTypist 注释组织并复现各组织免疫组成" |
+| `spatialprompt-benchmark-ranking` | 是 | 是，`solution/repo/` 为 SpatialPrompt 仓库 + 发布的 Figure2 benchmark xlsx；按发布 sheet 复现排名 | 无 |
+| `celltypist-ortholog-asymmetry` | 是 | 是，`solution/repo/` 为 CellTypist 仓库子集，按 `Model.convert` 的读表与 1:1 过滤口径统计同源表结构 | 无 |
+| `graphst-layer-spatial-coherence` | 否，仍是元数据统计题 | 否，自写晶格统计 | 阻塞：复现仓库聚类需要 `filtered_feature_bc_matrix.h5` 全表达矩阵与 torch 训练出的 domain 标签；当前题面只有 metadata 七列，仓库也未随附冻结 ARI 表 |
+| `deepst-cortical-depth-axis` | 否，仍是元数据统计题 | 否，自写深度轴统计 | 阻塞：复现 DeepST domain 识别需要 12 张切片全表达矩阵（仓库 data/ 261 MB）与 500+500 epoch 训练出的 domain 标签；当前题面只有 metadata 六列，仓库 Results 仅 PDF 无冻结指标表 |
 
-改造顺序按数据可得性：CellTypist（模型可下载）→ ProteinGym（表已在仓库）→ GraphST/DeepST（需 torch 与表达矩阵）→ 其余。
+改造顺序按数据可得性推进。Dockerfile 负责独立环境与依赖安装（torch / R / sklearn 等都写进镜像），不以本机缺工具链为由阻塞改造。
 
-改造进度：11 道题里已有 4 道完全合规（`pydeseq2-deseq2-parity`、`harmonypy-harmony2-parity`、`profiling-braycurtis-errors`、`profilers-auprc-detection`），其余 7 道按上表最后一列的待办逐道改。
+改造进度：11 道题里已有 9 道完全合规（上表前 9 道）；`graphst-layer-spatial-coherence`、`deepst-cortical-depth-axis` 两道缺全表达矩阵与冻结训练产物，按阻塞登记，待补齐数据后再改成复现型。

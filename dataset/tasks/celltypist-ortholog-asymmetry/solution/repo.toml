@@ -1,0 +1,7 @@
+# The released code this task is solved with: the CellTypist repository at the
+# pinned commit, vendored under solution/repo/.
+url = "https://github.com/Teichlab/celltypist"
+commit = "fe357564a6625d3b1732a022fd39f18e55696e80"
+entry = "celltypist/models.py -- Model.convert(): ortholog map parsing and the unique_only 1:1 filter"
+reference = "celltypist/data/samples/Ensembl105_Human2Mouse_Genes.csv, the released map shipped byte-identical as environment/data/human2mouse_genes.csv"
+adapter = "solution/solve.py parses the two-column map exactly as Model.convert does (headerless, drop empty rows, drop duplicate pairs) and reports its 1:1 / 1:N structure; no mapping rule is redefined"

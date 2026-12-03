@@ -1,18 +1,21 @@
 schema_version = "1.0"
-artifacts = ["/app/taxon_medians.csv", "/app/summary.json"]
+artifacts = [
+  "/app/taxon_summary.csv",
+  "/app/summary.json",
+]
 
 [task]
 name = "paper-to-harbor/proteingym-taxon-transfer"
-description = "Quantify whether ProteinGym zero-shot model rankings transfer between human and non-human DMS assays"
-keywords = ["bioinformatics", "protein-fitness", "benchmark-reanalysis", "statistics", "proteingym"]
+description = "Reproduce the released ProteinGym substitutions leaderboard: per-model overall and per-taxon Spearman means and the leading predictors"
+keywords = ["bioinformatics", "protein-fitness", "benchmark", "spearman", "taxa"]
 
 [metadata]
-source_paper = "Notin et al., ProteinGym, NeurIPS Datasets & Benchmarks (2023)"
-source_url = "https://proteingym.org"
+source_paper = "Notin et al., ProteinGym, NeurIPS Datasets & Benchmarks 2023"
+source_url = "https://papers.nips.cc/paper_files/paper/2023/hash/12c54018c0d044ac54c5c08d0a7d06a-Abstract-Datasets_and_Benchmarks.html"
 source_code = "https://github.com/OATML-Markslab/ProteinGym"
-data_origin = "DMS_substitutions_Spearman_DMS_level.csv from the ProteinGym repository (217 assays x 97 models)"
-derivation = "handwritten; metadata columns dropped, column names normalised, no values altered"
-task_type = "analysis"
+data_origin = "benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv and reference_files/DMS_substitutions.csv"
+derivation = "reproduction; solution vendors the released benchmark repository and applies its two-level summary aggregation, expected values are the released Summary_performance_DMS_substitutions_Spearman.csv"
+task_type = "reproduction"
 difficulty = "medium"
 
 [verifier]

@@ -3,16 +3,16 @@ artifacts = ["/app/ortholog_summary.json", "/app/multi_ortholog_human.csv"]
 
 [task]
 name = "paper-to-harbor/celltypist-ortholog-asymmetry"
-description = "Quantify the asymmetry of the human-to-mouse ortholog map used for cross-species cell-type model transfer"
-keywords = ["bioinformatics", "orthologs", "single-cell", "data-wrangling", "celltypist"]
+description = "Reproduce the structure of the released CellTypist Ensembl105 human-to-mouse ortholog map used by Model.convert for cross-species model transfer"
+keywords = ["bioinformatics", "orthologs", "single-cell", "celltypist", "cross-species"]
 
 [metadata]
 source_paper = "Dominguez Conde et al., Cross-tissue immune cell analysis reveals tissue-specific features in humans, Science (2022)"
 source_url = "https://doi.org/10.1126/science.abl5197"
 source_code = "https://github.com/Teichlab/celltypist"
 data_origin = "celltypist/data/samples/Ensembl105_Human2Mouse_Genes.csv"
-derivation = "handwritten; file shipped byte-identical, no header added and no rows dropped"
-task_type = "analysis"
+derivation = "reproduction; solution vendors the released repository, adapter applies Model.convert's map parsing and 1:1 filter, expected counts are frozen from the shipped byte-identical map"
+task_type = "reproduction"
 difficulty = "easy"
 
 [verifier]
