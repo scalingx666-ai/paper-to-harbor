@@ -1,10 +1,10 @@
-# 44 篇论文 → 逐篇状态
+# 45 篇论文 → 逐篇状态
 
-目标：`papers.csv` 里每一篇都对应一道 Harbor 任务。本文件是进度台账，三张表覆盖全部 44 行，每篇只出现一次。"只差一次取数"写的是缺哪个具体文件；"阻塞"写的是这一篇为什么还不能变成可离线判定的题。
+目标：`papers.csv` 里每一篇都对应一道 Harbor 任务。本文件是进度台账，三张表覆盖全部 45 行，每篇只出现一次。"只差一次取数"写的是缺哪个具体文件；"阻塞"写的是这一篇为什么还不能变成可离线判定的题。
 
-判定准则沿用 `dataset/README.md` 的五步协议：输入必须是作者公开发布的真实文件、体量可压到几 MB、参考解可离线跑通、判定只读交付物。
+验收口径已按 `STYLE.md` 的"只收复现型"收紧：新题必须跑作者发布的代码复现论文报告数值，`pydeseq2-deseq2-parity` 是第一道按这条线做的题。
 
-## 已交付（7 道题在 6 篇论文上，其中蛋白组学论文 23 拆成两题）
+## 已交付（8 篇论文 / 10 道题）
 
 | id | 论文 | 任务 | 数据来源 |
 |---|---|---|---|
@@ -15,6 +15,7 @@
 | 35 | Spatially informed clustering, integration, and deconvolution of spatial transcriptomics with GraphST (Nature Communications 2023) | `graphst-layer-spatial-coherence` | `Data/151673/metadata.tsv` 的七列 |
 | 39 | DeepST: identifying spatial domains in spatial transcriptomics by deep learning (Nucleic Acids Research 2022) | `deepst-cortical-depth-axis` | `data/DLPFC/<slice>/metadata.tsv` 六列，12 张切片 |
 | 43 | Cross-tissue immune cell analysis reveals tissue-specific features in humans (Science 2022) | `celltypist-ortholog-asymmetry` | 仓库自带 Ensembl105 人-鼠同源表 |
+| 45 | PyDESeq2: a python package for bulk RNA-seq differential expression analysis (Bioinformatics 2023) | `pydeseq2-deseq2-parity`（复现型） | `datasets/synthetic` + `tests/data` 的 R DESeq2 输出 |
 
 ## 只差一次取数（13 篇）
 
@@ -28,7 +29,7 @@
 | 30 | MIME: benchmarking microbe detection tools on RNA-seq (2023) | 仓库无 CSV，需从其 figshare/Zenodo 取结果表 |
 | 31 | Evaluation of computational phage detection tools for metagenomes (2023) | 答案表随论文补充材料发布 |
 | 32 | The META tool: metagenomic analyses across platforms and classifiers (2022) | `example_output/*.parsed_kraken_dir`（84 KB）等评测输出在仓库内 |
-| 33 | Deep learning and alignment of spatially resolved single-cell transcriptomes with Tangram (2021) | tutorial 数据可下载 |
+| 33 | Deep learning and alignment of spatially resolved single-cell transcriptomes with Tangram (2021) | `data/test_ad_sc.h5ad`、`test_ad_sp.h5ad` 与 tests 里冻结的断言都在仓库内，可做成复现型题 |
 | 37 | Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4 (2023) | 标记基因库公开但很大，需裁剪出小表 |
 | 40 | Cell2location maps fine-grained cell types in spatial transcriptomics (2022) | 参考与 Visium 数据托管在仓库外 |
 | 41 | Predicting transcriptional outcomes of novel multigene perturbations with GEARS (2023) | Norman 数据集公开，需下载并训练 |
@@ -65,6 +66,7 @@
 
 ## 推进顺序
 
-1. 数据已在仓库的 01、27、32 三篇先做，不需要新下载。
-2. 再做需要一次外部下载的 13 篇里优先级最高的几篇（18、30、31、33、40）。
-3. 阻塞表里的 24 篇要变成可做题，前提是作者发布了结果表或小规模输入 + 参考输出；没有这两类材料时，任何"题"都会退化成编造。
+1. 33 Tangram：仓库自带两份 h5ad 与 tests 冻结断言，最近的下一道复现型题。
+2. 01、27、32 三篇数据已在仓库，但要做成复现型题需要先确认作者的评测脚本能脱离完整流水线单跑。
+3. 其余需要一次外部下载的 18、30、31、37、40、41、42，下载后再判断能否复现。
+4. 阻塞表里的 24 篇要变成可做题，前提是作者发布了完整复现脚本或小规模输入 + 参考输出。

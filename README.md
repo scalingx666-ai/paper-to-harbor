@@ -17,6 +17,7 @@ dataset/tasks/
   celltypist-ortholog-asymmetry/  人-鼠同源映射的不对称统计（CellTypist, Science 2022）
   graphst-layer-spatial-coherence/  Visium 六边形晶格与皮层分层空间连贯性（GraphST, Nat Commun 2023）
   deepst-cortical-depth-axis/      12 张 DLPFC 切片的皮层深度轴一致性核查（DeepST, NAR 2022）
+  pydeseq2-deseq2-parity/          跑 PyDESeq2 复现论文与 R DESeq2 的对比表（Bioinformatics 2023）
 ```
 
 ## 论文表
@@ -66,6 +67,7 @@ dataset/tasks/
 | `celltypist-ortholog-asymmetry` | reward 1.0（1147 行） | `n_incomplete_rows` 改成 21809 → 0 |
 | `graphst-layer-spatial-coherence` | reward 1.0（coherence 0.6127） | `n_edges` 改成 12150 → 0 |
 | `deepst-cortical-depth-axis` | reward 1.0（12/12 切片单调） | `monotone_slices` 改成 11 → 0 |
+| `pydeseq2-deseq2-parity` | reward 1.0（3/5 显著基因与 R 一致） | 把 `~condition` 的结果当成 `~condition + group` → 0 |
 
 **未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。
 
