@@ -1,0 +1,35 @@
+schema_version = "1.0"
+artifacts = ["/app/tool_auprc.csv", "/app/summary.json"]
+
+[task]
+name = "paper-to-harbor/profilers-auprc-detection"
+description = "Compute step-wise average precision of four metagenomic profilers against the simulation truth and rank them per habitat"
+keywords = ["bioinformatics", "metagenomics", "average-precision", "benchmark-reanalysis", "ranking"]
+
+[metadata]
+source_paper = "Zheng, Huang et al., Challenges in benchmarking metagenomic profilers, Nature Methods (2021)"
+source_url = "https://doi.org/10.1038/s41592-021-01141-3"
+source_code = "https://github.com/shihuang047/re-benchmarking"
+data_origin = "Manuscript/AUPRC calculation/D_M_K_m_Raw_AbdTable_1225.txt"
+derivation = "handwritten; tab to comma conversion only, no values altered"
+task_type = "analysis"
+difficulty = "medium"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 900.0
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+network_mode = "no-network"

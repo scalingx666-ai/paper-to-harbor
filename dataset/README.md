@@ -2,7 +2,7 @@
 
 本目录只放**逐篇手工撰写**的任务：每道题对应一篇可核对原文与代码的论文，`instruction.md`、`solution/`、`tests/` 都可直接阅读，没有模板拼接、没有批量生成脚本。
 
-## 已完成的任务（4）
+## 已完成的任务（6）
 
 ### 1. `nlsdeconv-seqfish-nnls`
 
@@ -39,6 +39,24 @@
 - **本地实测**：参考解 reward=1.0（最大误差 0.0）；把排名按误差倒序重排 reward=0（报 profiler order 不符）；把最难生境改成 skin reward=0。
 - **已知结论**（供审阅）：MPA2 平均 BC 0.0676 明显优于 bracken 0.1465 与 kraken2 0.1597；gut 是最难生境；序列真值与分类学真值的平均 BC 为 0.129，正是论文强调的"丰度定义错配"。
 
+### 5. `profilers-auprc-detection`
+
+- **论文**：同 `profiling-braycurtis-errors`（Nature Methods 2021），换判分口径：从"丰度误差"改成"检出能力"。
+- **数据**：`Manuscript/AUPRC calculation/D_M_K_m_Raw_AbdTable_1225.txt`（150 行 × 482 列，359 KB），4 个 profiler + 2 套真值 × 25 个生境，仅做 tab→逗号。
+- **题目**：以分类学真值 `>0` 为正类、profiler 丰度为分数，按"同分合并阈值"的阶跃 PR 曲线算 AP；给出每个工具总体与分生境均值、排名，以及最容易/最难生境。
+- **验证**：4 行、按排名排序、6 列 1e-6。
+- **本地实测**：参考解 1.0；按 AP 升序重排 → 0。
+- **已知结论**（供审阅）：Bracken 0.9903 ≈ Kraken2 0.9886 > MPA2 0.9882 > mOTUs2 0.9776；gut 最难、vaginal 最易。
+
+### 6. `spatialprompt-benchmark-ranking`
+
+- **论文**：SpatialPrompt（2024，spot 解卷积工具）。
+- **数据**：仓库 `Figure2DLPFC_benchamark_results.xlsx` 的两个 sheet 导出为 CSV：`roauc_by_celltype.csv`（11 细胞类型 × 8 工具）与 `runtime_by_scale.csv`（8 工具 × 4 个规模，`Tool ` / `5k ` 带尾随空格，GraphST 与 SONAR 无 50k）。
+- **题目**：算每个工具的平均 rOAUC 与排名、逐细胞类型"并列都算赢"的胜场数、相对 SpatialPrompt 的 50k 加速比（缺跑数的留空），并给出最慢工具及其加速比。
+- **验证**：8 行、排名顺序、胜场数精确、`mean_roauc` 与 `speedup_at_50k` 1e-6，且 NaN 只能出现在 GraphST / SONAR。
+- **本地实测**：参考解 1.0；把胜场数改成 11 → 0；给 GraphST 填 0 → 0。
+- **已知结论**（供审阅）：SpatialPrompt 平均 rOAUC 0.720 居首（与 GraphST 各赢 5 个细胞类型），50k 时比 RCTD 快 310×。
+
 ## 每个任务的固定结构
 
 ```
@@ -69,7 +87,7 @@
 ## 规模与进度（如实说明）
 
 - 论文索引：32 篇（`../papers.csv`），其中 27 篇有公开代码；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：4 个（2 道来自 ProteinGym，题目与判分维度不同；1 道 NLSDeconv；1 道宏基因组 profiler 复算）。
+- 已手写任务：6 个，覆盖 5 篇论文；逐篇台账见 `../STATUS.md`。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

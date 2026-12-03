@@ -1,0 +1,8 @@
+{
+  "best_tool": "SpatialPrompt",
+  "worst_tool": "RCTD",
+  "wins_of_best_tool": 5,
+  "slowest_tool_at_50k": "RCTD",
+  "speedup_of_slowest_at_50k": 310.2056074766355,
+  "spatialprompt_is_fastest_at_50k": true
+}

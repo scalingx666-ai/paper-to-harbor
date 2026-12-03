@@ -12,6 +12,8 @@ dataset/tasks/
   proteingym-taxon-transfer/     蛋白适应度预测的跨物种泛化（ProteinGym, NeurIPS D&B 2023）
   proteingym-assay-size-bias/    DMS 通量/选择类型是否主导 zero-shot 分数（ProteinGym, 2023）
   profiling-braycurtis-errors/   三种宏基因组 profiler 的丰度误差复算（Nature Methods 2021）
+  profilers-auprc-detection/     四种 profiler 的检出 AP 与生境排序（Nature Methods 2021）
+  spatialprompt-benchmark-ranking/  空间解卷积精度排名 + 50k 运行时加速比（SpatialPrompt, 2024）
 ```
 
 ## 论文表
@@ -52,8 +54,14 @@ dataset/tasks/
 | `proteingym-taxon-transfer` | reward 1.0，median 误差 0.0 | 模型顺序颠倒 → 0；最优模型改错 → 0 |
 | `proteingym-assay-size-bias` | reward 1.0，97 行最大误差 0.0 | 某模型 n_assays 改成 217 → 0；Stability 中位数 +1e-4 → 0；最难选择类型改错 → 0 |
 | `profiling-braycurtis-errors` | reward 1.0，最大误差 0.0 | profiler 顺序/排名颠倒 → 0；最难生境改成 skin → 0 |
+| `profilers-auprc-detection` | reward 1.0，最大误差 0.0 | 按 AP 升序重排 → 0（tool order 不符） |
+| `spatialprompt-benchmark-ranking` | reward 1.0，最大误差 0.0 | 赢家数改成 11 → 0；给缺失 50k 的工具填 0 → 0 |
 
 **未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。
+
+## 逐篇状态
+
+`STATUS.md` 按 32 篇论文逐行记录：哪几篇已落成任务、哪几篇只差一次外部取数、哪几篇卡在"没有可离线判定的小数据"。这份表是"每篇一道题"的进度台账。
 
 ## 下一步
 

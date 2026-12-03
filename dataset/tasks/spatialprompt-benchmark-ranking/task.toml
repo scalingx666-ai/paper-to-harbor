@@ -1,0 +1,35 @@
+schema_version = "1.0"
+artifacts = ["/app/tool_scores.csv", "/app/summary.json"]
+
+[task]
+name = "paper-to-harbor/spatialprompt-benchmark-ranking"
+description = "Re-score the SpatialPrompt DLPFC benchmark: accuracy ranking with tie rules plus 50k runtime speed-up against a tool with missing runs"
+keywords = ["bioinformatics", "spatial-transcriptomics", "benchmark-reanalysis", "ranking", "runtime"]
+
+[metadata]
+source_paper = "SpatialPrompt: spatially aware scalable and accurate tool for spot deconvolution in spatial transcriptomics (2024)"
+source_url = "https://github.com/swainasish/SpatialPrompt"
+source_code = "https://github.com/swainasish/SpatialPrompt"
+data_origin = "Figures/figure2/Figure2DLPFC_benchamark_results.xlsx, sheets deconvolution_roauc and deconvolution_time"
+derivation = "handwritten; the two sheets were exported to CSV unchanged, header whitespace left as in the workbook"
+task_type = "analysis"
+difficulty = "medium"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+network_mode = "no-network"
