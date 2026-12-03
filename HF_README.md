@@ -1,0 +1,66 @@
+---
+license: apache-2.0
+task_categories:
+  - text-generation
+language:
+  - en
+pretty_name: paper-to-harbor
+size_categories:
+  - n<1K
+tags:
+  - harbor
+  - bioinformatics
+  - benchmark-reanalysis
+  - agent-evaluation
+---
+
+# paper-to-harbor
+
+Four **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
+2021–2025. Every task ships the real input data, a runnable reference solution, and a verifier that
+returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
+
+## Tasks
+
+| task | paper | question | data shipped |
+|---|---|---|---|
+| `nlsdeconv-seqfish-nnls` | NLSDeconv, *Bioinformatics* 41(1) btae747 (2025) | NNLS cell-type deconvolution of 71 seqFISH+ spots against a single-cell reference | 1.57 MB npz + spots.csv |
+| `proteingym-taxon-transfer` | ProteinGym, NeurIPS D&B (2023) | do zero-shot model rankings transfer across taxa? | 134 KB CSV (217 assays × 97 models) |
+| `proteingym-assay-size-bias` | ProteinGym, NeurIPS D&B (2023) | are zero-shot scores driven by assay size or selection type, with partly missing models? | 137 KB CSV (217 × 97, 17 empty cells preserved) |
+| `profiling-braycurtis-errors` | Zheng & Huang et al., *Nature Methods* 18:618 (2021) | recompute per-habitat Bray–Curtis error of MPA2 / bracken / kraken2 against simulation truth | 366 KB CSV (470 species × 150 columns) |
+
+## Layout
+
+```
+papers.csv                    32 papers (2021-2026) with code/data/readiness annotations
+manifest.jsonl                one record per task: file list, bytes, sha256 (16 hex)
+tasks/<task>/
+  instruction.md              the task as an agent sees it
+  task.toml                   Harbor config (artifacts, verifier, agent, environment)
+  environment/Dockerfile      python:3.12-slim + pinned numpy/pandas/scipy, data at /app/data
+  environment/data/           real input data
+  solution/{solve.sh,solve.py}
+  tests/{Dockerfile,test.sh,verify.py,expected/}
+```
+
+`tests/verify.py` writes `/logs/verifier/reward.txt` and prints one JSON diagnostic line. It reads
+only the submitted artifacts, never the network.
+
+## Verified locally
+
+| task | reference solution | rejected submissions |
+|---|---|---|
+| `nlsdeconv-seqfish-nnls` | reward 1.0 (RMSE 0.0) | shuffled column order → 0; shuffled row order → 0 |
+| `proteingym-taxon-transfer` | reward 1.0 | reversed model order → 0; wrong best model → 0 |
+| `proteingym-assay-size-bias` | reward 1.0 (97 rows, max diff 0.0) | `n_assays` 200→217 → 0; Stability median +1e-4 → 0; wrong hardest selection type → 0 |
+| `profiling-braycurtis-errors` | reward 1.0 (max diff 0.0) | reversed ranking → 0; wrong hardest habitat → 0 |
+
+Not yet run: `harbor run -a oracle` inside containers (docker.io unreachable from the authoring
+machine). Each reference solution and verifier was executed locally with the same pinned dependency
+versions the Dockerfiles use.
+
+## Attribution
+
+All inputs come from the papers' own repositories; `task.toml:data_origin` records the exact file
+path. Conversions are limited to format (e.g. tab→comma), and no value was altered. See
+`papers.csv` for the paper index.
