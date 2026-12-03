@@ -1,0 +1,35 @@
+schema_version = "1.0"
+artifacts = ["/app/taxon_medians.csv", "/app/summary.json"]
+
+[task]
+name = "paper-to-harbor/proteingym-taxon-transfer"
+description = "Quantify whether ProteinGym zero-shot model rankings transfer between human and non-human DMS assays"
+keywords = ["bioinformatics", "protein-fitness", "benchmark-reanalysis", "statistics", "proteingym"]
+
+[metadata]
+source_paper = "Notin et al., ProteinGym, NeurIPS Datasets & Benchmarks (2023)"
+source_url = "https://proteingym.org"
+source_code = "https://github.com/OATML-Markslab/ProteinGym"
+data_origin = "DMS_substitutions_Spearman_DMS_level.csv from the ProteinGym repository (217 assays x 97 models)"
+derivation = "handwritten; metadata columns dropped, column names normalised, no values altered"
+task_type = "analysis"
+difficulty = "medium"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+network_mode = "no-network"

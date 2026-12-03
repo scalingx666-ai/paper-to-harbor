@@ -1,0 +1,35 @@
+schema_version = "1.0"
+artifacts = ["/app/profiler_metrics.csv", "/app/summary.json"]
+
+[task]
+name = "paper-to-harbor/profiling-braycurtis-errors"
+description = "Recompute per-habitat Bray-Curtis error of three metagenomic profilers against the released simulation truth"
+keywords = ["bioinformatics", "metagenomics", "benchmark-reanalysis", "bray-curtis", "profiler"]
+
+[metadata]
+source_paper = "Zheng, Huang et al., Challenges in benchmarking metagenomic profilers, Nature Methods (2021)"
+source_url = "https://doi.org/10.1038/s41592-021-01141-3"
+source_code = "https://github.com/shihuang047/re-benchmarking"
+data_origin = "Manuscript/Alpha and Beta diversity calculation/profiling_results_by_different_profilers/profiling_results_table_All.txt"
+derivation = "handwritten; tab to comma conversion only, no values altered"
+task_type = "analysis"
+difficulty = "medium"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+network_mode = "no-network"

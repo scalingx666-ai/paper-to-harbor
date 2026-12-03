@@ -1,0 +1,60 @@
+# paper-to-harbor
+
+近五年生物信息学论文 → 可核对原文、可离线判定的 Harbor 任务。全部手写，不用模板、不批量生成。
+
+## 目录
+
+```
+papers.csv            32 篇论文索引（2021–2026，27 篇有公开代码）
+dataset/README.md     任务撰写协议、已完成任务说明、进度
+dataset/tasks/
+  nlsdeconv-seqfish-nnls/        空间转录组 NNLS 解卷积（NLSDeconv, Bioinformatics 2025）
+  proteingym-taxon-transfer/     蛋白适应度预测的跨物种泛化（ProteinGym, NeurIPS D&B 2023）
+  proteingym-assay-size-bias/    DMS 通量/选择类型是否主导 zero-shot 分数（ProteinGym, 2023）
+  profiling-braycurtis-errors/   三种宏基因组 profiler 的丰度误差复算（Nature Methods 2021）
+```
+
+## 论文表
+
+`papers.csv` 的列：
+
+| 列 | 含义 |
+|---|---|
+| `title` / `year` / `platform` / `identifier` | 标题、年份、平台（arXiv / bioRxiv / 期刊）、arXiv ID 或 DOI |
+| `url` | 可访问的原文或摘要页 |
+| `code_url` | 作者公开的代码仓库；为空表示检索结果中未见可解析链接 |
+| `subfield` | 空间转录组、整合、扰动、蛋白、宏基因组、任务方法论 |
+| `public_code` / `public_data` | 是否公开代码 / 数据 |
+| `harbor_readiness` | 能否做成可离线判定的任务：high / medium / low |
+| `note` | 判断依据，或已落地为哪道题 |
+
+全部条目来自实际检索结果，没有凭记忆补 ID；拿不到可解析链接的格子留空而不是猜。
+
+## 方法来源
+
+题目结构借用了三篇 paper-to-task 工作：
+
+- **PaperBench**（arXiv:2504.01848）：把"复现论文"拆成层级 rubric，叶子节点二值判定。这里用它约束"每道题的判定必须可分解、可复算"。
+- **PaperBenchX**（arXiv:2610.39744）：跨学科的复现任务必须提供 domain-native 环境与可重放的证据，而不是只比一个数字。这里体现为：输入数据随任务发布、参考实现可运行、判定脚本只读交付物。
+- **BioCoder**（arXiv:2308.16458）：生信任务的可执行性优先于文本相似度。
+
+与 PaperBench 的差异：PaperBench 要求从零复现整篇论文且禁止看作者代码；本数据集把范围收窄到"论文里一个定义清楚的分析"，允许使用作者发布的数据，但参考实现由我独立写并跑通。
+
+## 判定契约
+
+每个任务的 `tests/test.sh` 在容器内执行 `verify.py`，写出 `/logs/verifier/reward.txt`（0.0 或 1.0），并打印一行 JSON 诊断。判定只读任务交付物，不读题面、不调用网络。
+
+## 已做的验证
+
+| 任务 | 参考解 | 失败样例 |
+|---|---|---|
+| `nlsdeconv-seqfish-nnls` | reward 1.0，RMSE 0.0 | 列顺序错 → 0；行顺序错 → 0（RMSE 0.144） |
+| `proteingym-taxon-transfer` | reward 1.0，median 误差 0.0 | 模型顺序颠倒 → 0；最优模型改错 → 0 |
+| `proteingym-assay-size-bias` | reward 1.0，97 行最大误差 0.0 | 某模型 n_assays 改成 217 → 0；Stability 中位数 +1e-4 → 0；最难选择类型改错 → 0 |
+| `profiling-braycurtis-errors` | reward 1.0，最大误差 0.0 | profiler 顺序/排名颠倒 → 0；最难生境改成 skin → 0 |
+
+**未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。
+
+## 下一步
+
+`dataset/README.md` 末尾记了下一批候选与它们的阻塞原因（scIB、Spotless、MIME 的仓库里没有可直接判定的小数据；FlashDeconv 需要先复现其预处理）。每新增一道都走同样的五步协议，手写题面、独立写参考解、冻结期望值、造失败样例。

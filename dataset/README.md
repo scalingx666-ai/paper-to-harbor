@@ -1,0 +1,78 @@
+# paper-to-harbor — 从论文出发手写的 Harbor 任务
+
+本目录只放**逐篇手工撰写**的任务：每道题对应一篇可核对原文与代码的论文，`instruction.md`、`solution/`、`tests/` 都可直接阅读，没有模板拼接、没有批量生成脚本。
+
+## 已完成的任务（4）
+
+### 1. `nlsdeconv-seqfish-nnls`
+
+- **论文**：Chen & Chen, *NLSDeconv: an efficient cell-type deconvolution method for spatial transcriptomics data*, Bioinformatics 41(1) btae747 (2025)。
+- **数据**：论文仓库 `tinachentc/NLSDeconv` 自带的 seqFISH+ 示例，取单细胞参考与 71 个 spot 的共有基因、按方差留 2000 个基因，压缩为 1.6 MB 的 `npz`。
+- **题目**：按题面给定的流程（每行归一化到 1e4、log1p、按细胞类型取均值签名、逐 spot 非负最小二乘、比例归一到 1）输出 71×6 的细胞类型比例。
+- **验证**：`tests/verify.py` 与冻结的参考矩阵逐元素比对，RMSE ≤ 1e-6、行和 = 1 ± 1e-6、非负、每个 spot 的主细胞类型一致。
+- **本地实测**：参考解 reward=1.0；列顺序打乱 reward=0；行顺序打乱 reward=0。
+
+### 2. `proteingym-taxon-transfer`
+
+- **论文**：Notin et al., *ProteinGym: Large-scale benchmarks for protein fitness prediction and design*, NeurIPS Datasets & Benchmarks (2023)。
+- **数据**：仓库 `OATML-Markslab/ProteinGym` 的 `DMS_substitutions_Spearman_DMS_level.csv`（217 个 DMS 实验 × 97 个零样本模型），只删去无关元数据列、规范列名，数值未改动。
+- **题目**：分 taxon（Human / Prokaryote / Eukaryote / Virus）算每个模型的中位 Spearman，找出总体最优、跨 taxon 最稳与最不稳的模型，并算 Human 与 Virus 两个中位数向量的 Spearman 秩相关（衡量模型排名能否跨物种迁移）。
+- **验证**：`tests/verify.py` 校验 97×5 的中位数矩阵（1e-9）与模型顺序，以及 `summary.json` 的三个模型名与秩相关（1e-6）。参考值由 `tests/expected/taxon_medians_reference.csv` 唯一确定。
+- **本地实测**：参考解 reward=1.0；颠倒模型顺序 reward=0（报 "model order does not follow the input columns"）。
+- **已知结论**（供审阅，非题目提示）：总体最优为 VenusREM（中位 0.547），Human 与 Virus 的模型排名秩相关仅 0.431，说明零样本排序在物种间迁移有限。
+
+### 3. `proteingym-assay-size-bias`
+
+- **论文**：同 `proteingym-taxon-transfer`（Notin et al., NeurIPS D&B 2023），换一个科学问题：零样本分数到底是"模型强"还是"实验体量/选择类型"带来的。
+- **数据**：同一张 Spearman 表的另一个切片——保留 `Number of Mutants`、`Selection Type`、`Taxon` 与 97 个模型列（137 KB）。原始表里 97 个模型共有 17 个空格子（例如 Protriever 只覆盖 200/217 个实验），**空格原样保留**，这正是本题的考点之一。
+- **题目**：逐模型算"分数 ~ log10(突变体数)"的 Spearman 相关（只用该模型非空的实验，并报出覆盖数）；按 5 种选择类型（Activity / Binding / Expression / OrganismalFitness / Stability）算各模型中位数；汇总最难与最简单的选择类型、Stability 上最好的模型。
+- **验证**：`tests/verify.py` 校验 97 行、行按模型名升序、`n_assays` 精确相等、其余 6 列 1e-6，以及 `summary.json` 六个键与参考值。
+- **本地实测**：参考解 reward=1.0；把 Protriever 的 `n_assays` 从 200 改成 217 reward=0；某行 Stability 中位数 +1e-4 reward=0；最难选择类型改成 Activity reward=0。
+- **已知结论**（供审阅）：最难的选择类型是 Binding、最易的是 Stability；体量相关普遍偏负（模型越大规模数据集反而不占优），最正的是 xTrimoPGLM-3B-CLM。
+
+### 4. `profiling-braycurtis-errors`
+
+- **论文**：Zheng, Huang et al., *Challenges in benchmarking metagenomic profilers*, Nature Methods 18, 618–626 (2021)，DOI `10.1038/s41592-021-01141-3`。
+- **数据**：仓库 `shihuang047/re-benchmarking` 中的 `profiling_results_table_All.txt`（251 KB，470 个物种 × 150 列），仅做 tab→逗号转换。列包含 25 个样本的**分类学真值**（`truth_tax_*`）、25 个**序列真值**（`truth_seq_*`），以及 MPA2 / bracken / kraken2 三种 profiler 在同样 25 个模拟群落上的输出，覆盖 building / gut / oral / skin / vaginal 五个生境。
+- **题目**：按公式复算每个 profiler 与分类学真值之间的 Bray–Curtis 距离，给出总体与分生境均值、排名；再算"序列真值 vs 分类学真值"的平均 BC（说明 profiler 报告序列丰度时先天继承的误差），并指出跨 profiler 平均误差最大的生境。
+- **验证**：`tests/verify.py` 校验 `profiler_metrics.csv` 的三行、列名、排名顺序与 6 个数值列（1e-6），以及 `summary.json` 的四个键。
+- **本地实测**：参考解 reward=1.0（最大误差 0.0）；把排名按误差倒序重排 reward=0（报 profiler order 不符）；把最难生境改成 skin reward=0。
+- **已知结论**（供审阅）：MPA2 平均 BC 0.0676 明显优于 bracken 0.1465 与 kraken2 0.1597；gut 是最难生境；序列真值与分类学真值的平均 BC 为 0.129，正是论文强调的"丰度定义错配"。
+
+## 每个任务的固定结构
+
+```
+<task>/
+  instruction.md        题面：背景、输入、必须遵循的流程、交付物、评分方式
+  task.toml             Harbor 配置（artifacts / verifier / agent / environment）
+  environment/
+    Dockerfile          固定依赖版本，把数据拷到 /app/data
+    data/               真实输入数据（体量见下）
+  solution/
+    solve.sh            入口
+    solve.py            参考实现
+  tests/
+    Dockerfile          验证镜像
+    test.sh             入口，写 /logs/verifier/reward.txt
+    verify.py           判定逻辑
+    expected/           冻结的参考结果
+```
+
+## 撰写协议（每道题都走完这五步）
+
+1. **选论文**：近五年、做真实生物数据分析、公开代码，且数据能压到可离线判定的体量。
+2. **取真实数据**：只用作者发布的数据或官方表格；任何裁剪都写进 `instruction.md` 与 `task.toml:data_origin`。
+3. **写题面**：只给科学问题、输入语义、必须固定的计算约定（归一化、缺失值、并列处理、列顺序），不给实现代码。
+4. **写参考实现并跑通**：在本地用与容器相同的依赖版本运行，结果冻结为 `tests/expected/`。
+5. **验伪**：至少构造两种"看起来对但错"的提交（顺序错、数值近似错、漏归一化），确认都得 0。
+
+## 规模与进度（如实说明）
+
+- 论文索引：32 篇（`../papers.csv`），其中 27 篇有公开代码；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
+- 已手写任务：4 个（2 道来自 ProteinGym，题目与判分维度不同；1 道 NLSDeconv；1 道宏基因组 profiler 复算）。
+- 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
+- 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
+  1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。
+  2. `Spotless`（2023）：复算 deconvolution 的 RMSE 与 JSD。**阻塞**：`saeyslab/spotless-benchmark` 仓库不含小数据，数据托管在 Zenodo/外部。
+  3. `MIME`（2023）：空间转录组解卷积评测。**阻塞**：`fjuradorueda/MIME` 主分支无 CSV 结果表。
+  4. `FlashDeconv`（2025）：用 numpy 复现 sketching 近似的比例估计。**阻塞**：需要先复现其预处理，暂无随仓库发布的小样例。
