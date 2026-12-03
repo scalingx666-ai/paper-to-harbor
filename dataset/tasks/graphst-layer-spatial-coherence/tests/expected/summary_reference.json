@@ -1,0 +1,11 @@
+{
+  "n_spots": 4226,
+  "n_discarded": 45,
+  "n_kept": 4181,
+  "n_edges": 12152,
+  "within_layer_edges": 7446,
+  "coherence": 0.6127386438446346,
+  "boundary_spots": 3012,
+  "isolated_spots": 0,
+  "mean_degree": 5.81296340588376
+}

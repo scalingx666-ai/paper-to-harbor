@@ -2,7 +2,7 @@
 
 本目录只放**逐篇手工撰写**的任务：每道题对应一篇可核对原文与代码的论文，`instruction.md`、`solution/`、`tests/` 都可直接阅读，没有模板拼接、没有批量生成脚本。
 
-## 已完成的任务（7）
+## 已完成的任务（8）
 
 ### 1. `nlsdeconv-seqfish-nnls`
 
@@ -66,6 +66,15 @@
 - **本地实测**：参考解 1.0（1147 行）；把 `n_incomplete_rows` 改成 21809 → 0。
 - **已知结论**（供审阅）：19,019 个人类基因里 1,147 个有 ≥2 个小鼠同源基因，一对一配对 16,757 个，SYCP3 有 105 个。
 
+### 8. `graphst-layer-spatial-coherence`
+
+- **论文**：Long et al., *Spatially informed clustering, integration, and deconvolution of spatial transcriptomics with GraphST*, Nature Communications (2023)。
+- **数据**：仓库 `Data/151673/metadata.tsv` 取七列（barcode/tissue/row/col/Cluster/discard/sum_umi），4,226 个 spot。
+- **题目**：在保留 spot 上按六个 Visium 偏移建六边形晶格，统计边数、层内边比例、边界 spot、孤立 spot、平均度，并给出每个 cluster 的 spot 数、层内边、边界 spot 与连贯性。
+- **验证**：JSON 七个整数精确、两个浮点 1e-6；CSV 行序、整数列精确、coherence 1e-6。
+- **本地实测**：参考解 1.0（coherence 0.6127）；`n_edges` 改成 12150 → 0。
+- **已知结论**（供审阅）：4,181 个保留 spot、12,152 条边、74.6% 为层内边；cluster 2 最连贯（0.817），cluster 3 最碎（0.245）。
+
 ## 每个任务的固定结构
 
 ```
@@ -96,7 +105,7 @@
 ## 规模与进度（如实说明）
 
 - 论文索引：32 篇（`../papers.csv`），其中 27 篇有公开代码；按"能否做成可离线判定的 Harbor 任务"标注了 high / medium / low。
-- 已手写任务：7 个，覆盖 6 篇论文；逐篇台账见 `../STATUS.md`。
+- 已手写任务：8 个，覆盖 6 篇论文；逐篇台账见 `../STATUS.md`（44 行全覆盖）。
 - 手写速度的现实约束：一道题包含读论文、取数、写题面、写参考实现、构造失败样例、本地跑验证，实际约 30–60 分钟。100 道题不是"再跑一次脚本"，而是数十小时的人工工作。
 - 因此本目录按"每轮交付若干道"推进，而不是一次性生成。下一批候选（readiness=high）：
   1. `scIB`（Luecken 2022）：按论文公式复算 bio-conservation / batch-correction 加权总分并排序方法。**阻塞**：仓库 `theislab/scib` 内没有可直接判定的指标结果表，需自己跑完整 pipeline，超出"离线小数据"范围。

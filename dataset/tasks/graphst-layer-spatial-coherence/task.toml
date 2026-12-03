@@ -1,0 +1,35 @@
+schema_version = "1.0"
+artifacts = ["/app/layer_spatial_stats.json", "/app/layer_summary.csv"]
+
+[task]
+name = "paper-to-harbor/graphst-layer-spatial-coherence"
+description = "Rebuild the Visium hex lattice of DLPFC 151673 and measure the spatial coherence of its annotated layers"
+keywords = ["bioinformatics", "spatial-transcriptomics", "graph-construction", "quality-control", "graphst"]
+
+[metadata]
+source_paper = "Long et al., Spatially informed clustering, integration, and deconvolution of spatial transcriptomics with GraphST, Nature Communications (2023)"
+source_url = "https://doi.org/10.1038/s41467-023-36796-3"
+source_code = "https://github.com/JinmiaoChenLab/GraphST"
+data_origin = "Data/151673/metadata.tsv (barcode, tissue, row, col, Cluster, discard, sum_umi)"
+derivation = "handwritten; seven columns of the released metadata kept, no rows or values altered"
+task_type = "analysis"
+difficulty = "medium"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+network_mode = "no-network"

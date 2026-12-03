@@ -15,6 +15,7 @@ dataset/tasks/
   profilers-auprc-detection/     四种 profiler 的检出 AP 与生境排序（Nature Methods 2021）
   spatialprompt-benchmark-ranking/  空间解卷积精度排名 + 50k 运行时加速比（SpatialPrompt, 2024）
   celltypist-ortholog-asymmetry/  人-鼠同源映射的不对称统计（CellTypist, Science 2022）
+  graphst-layer-spatial-coherence/  Visium 六边形晶格与皮层分层空间连贯性（GraphST, Nat Commun 2023）
 ```
 
 ## 论文表
@@ -45,7 +46,7 @@ dataset/tasks/
 
 ## 题面写法
 
-`STYLE.md` 记录了从 Terminal-Bench-Science 任务题面归纳出的写法规则，以及本仓库一处改前/改后的对照。六道旧题的 `instruction.md` 已按该规则重写。
+`STYLE.md` 记录了从 Terminal-Bench-Science 任务题面归纳出的写法规则，以及本仓库一处改前/改后的对照。七道旧题的 `instruction.md` 已按该规则重写，新增两题直接按该规则起草。
 
 ## 判定契约
 
@@ -62,6 +63,7 @@ dataset/tasks/
 | `profilers-auprc-detection` | reward 1.0，最大误差 0.0 | 按 AP 升序重排 → 0（tool order 不符） |
 | `spatialprompt-benchmark-ranking` | reward 1.0，最大误差 0.0 | 赢家数改成 11 → 0；给缺失 50k 的工具填 0 → 0 |
 | `celltypist-ortholog-asymmetry` | reward 1.0（1147 行） | `n_incomplete_rows` 改成 21809 → 0 |
+| `graphst-layer-spatial-coherence` | reward 1.0（coherence 0.6127） | `n_edges` 改成 12150 → 0 |
 
 **未做的验证**：容器内端到端 `harbor run`。本机无法访问 docker.io，镜像未构建；验证是在本地用与 Dockerfile 相同的依赖版本直接执行参考解与判定脚本完成的。
 
