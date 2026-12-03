@@ -16,8 +16,8 @@ tags:
 
 # paper-to-harbor
 
-Four **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
-2021–2025. Every task ships the real input data, a runnable reference solution, and a verifier that
+Six **handwritten** Harbor tasks, each derived from one real bioinformatics paper published in
+2021–2025 (one task per paper; two papers carry two tasks with independent questions). Every task ships the real input data, a runnable reference solution, and a verifier that
 returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 
 ## Tasks
@@ -28,11 +28,14 @@ returns 0.0/1.0 — nothing is templated, generated in bulk, or synthetic.
 | `proteingym-taxon-transfer` | ProteinGym, NeurIPS D&B (2023) | do zero-shot model rankings transfer across taxa? | 134 KB CSV (217 assays × 97 models) |
 | `proteingym-assay-size-bias` | ProteinGym, NeurIPS D&B (2023) | are zero-shot scores driven by assay size or selection type, with partly missing models? | 137 KB CSV (217 × 97, 17 empty cells preserved) |
 | `profiling-braycurtis-errors` | Zheng & Huang et al., *Nature Methods* 18:618 (2021) | recompute per-habitat Bray–Curtis error of MPA2 / bracken / kraken2 against simulation truth | 366 KB CSV (470 species × 150 columns) |
+| `profilers-auprc-detection` | Zheng & Huang et al., *Nature Methods* 18:618 (2021) | average precision of four profilers' detection, ranked per habitat | 359 KB CSV (150 × 482) |
+| `spatialprompt-benchmark-ranking` | SpatialPrompt (2024) | accuracy ranking with tie rules plus 50k runtime speed-up against tools with missing runs | 2 CSV sheets exported from the benchmark workbook |
 
 ## Layout
 
 ```
 papers.csv                    32 papers (2021-2026) with code/data/readiness annotations
+STATUS.md                     per-paper ledger: shipped / needs one more data pull / blocked
 manifest.jsonl                one record per task: file list, bytes, sha256 (16 hex)
 tasks/<task>/
   instruction.md              the task as an agent sees it
@@ -54,6 +57,8 @@ only the submitted artifacts, never the network.
 | `proteingym-taxon-transfer` | reward 1.0 | reversed model order → 0; wrong best model → 0 |
 | `proteingym-assay-size-bias` | reward 1.0 (97 rows, max diff 0.0) | `n_assays` 200→217 → 0; Stability median +1e-4 → 0; wrong hardest selection type → 0 |
 | `profiling-braycurtis-errors` | reward 1.0 (max diff 0.0) | reversed ranking → 0; wrong hardest habitat → 0 |
+| `profilers-auprc-detection` | reward 1.0 (max diff 0.0) | re-sorted by ascending AP → 0 |
+| `spatialprompt-benchmark-ranking` | reward 1.0 (max diff 0.0) | win count changed to 11 → 0; 0 filled in for a missing 50k run → 0 |
 
 Not yet run: `harbor run -a oracle` inside containers (docker.io unreachable from the authoring
 machine). Each reference solution and verifier was executed locally with the same pinned dependency
