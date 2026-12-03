@@ -1,0 +1,6 @@
+# The released code this task is solved with.
+url = "https://github.com/scverse/pydeseq2"
+commit = "8137f7fb0cce5e35a93954a699a4fa6f7ed2aafb"   # tag v0.7.0
+install = "pip install pydeseq2==0.7.0"
+entry = "pydeseq2.dds.DeseqDataSet -> pydeseq2.ds.DeseqStats"
+reference = "tests/data/single_factor and tests/data/multi_factor (DESeq2 v1.34.0 outputs)"

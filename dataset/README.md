@@ -89,7 +89,8 @@
 - **论文**：Muzellec et al., *PyDESeq2: a python package for bulk RNA-seq differential expression analysis*, Bioinformatics (2023)。
 - **复现对象**：论文用来验证"与 R DESeq2 数值一致"的那组实验——同一份 synthetic counts，单因素 `~condition` 与双因素 `~condition + group` 两个设计，外加 `lfc_shrink` 后的 LFC。
 - **数据与基准**：`datasets/synthetic/test_counts.csv` 与 `test_metadata.csv` 原样随题；判定基准是仓库 `tests/data/{single_factor,multi_factor}` 里由 DESeq2 v1.34.0 跑出的 `r_test_res.csv`、`r_test_lfc_shrink_res.csv`。
-- **题目**：在镜像里装好的 `pydeseq2==0.7.0` 上跑两个设计 + 一次 shrink，产出三张表和一份摘要。
+- **题目**：以研究问题的形式提问——纯 Python 实现能否在数值上替代 R DESeq2；要求在镜像里装好的 `pydeseq2==0.7.0` 上跑两个设计 + 一次 shrink，产出三张表和一份摘要。
+- **参考解**：`solution/repo.toml` 记录仓库、commit（v0.7.0）与安装方式，`solve.sh` 直接调作者包的入口，不重写方法。
 - **验证**：表头、行序、基因名精确，六个统计量按 `rtol=1e-2, atol=1e-10` 与 R 输出比对；`n_sig_condition=3`、`n_sig_group=5`、top gene 分别为 `gene2` / `gene4`。
 - **本地实测**：参考解 1.0（PyDESeq2 与 R 的 LFC 差 2e-6、p 值差 1.4e-4）；把 `~condition` 的表当成双因素结果 → 0，反转 contrast → 0，漏掉 shrink → 0。
 

@@ -78,3 +78,7 @@ dataset/tasks/
 ## 下一步
 
 `dataset/README.md` 末尾记了下一批候选与它们的阻塞原因（scIB、Spotless、MIME 的仓库里没有可直接判定的小数据；FlashDeconv 需要先复现其预处理）。每新增一道都走同样的五步协议，手写题面、独立写参考解、冻结期望值、造失败样例。
+
+## 题面结构
+
+每道题怎么写、solution 允许的两种形态（vendored repo / pinned install）、verifier 的基准来源，见 `TASK_ANATOMY.md`。2026-12-03 起只收这类题：instruction 提研究问题，solution 用作者开源的代码，verifier 对论文或仓库发布的参考数值。
